@@ -1,13 +1,13 @@
 ---
 name: daemon-data-apify-actors
-description: "Get structured data from the 40 pay-per-result Apify Actors published by data_daemon: Indian job boards (Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, a ten-board feed and an MCP server), company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Oracle Recruiting Cloud), Jobgether, Welcome to the Jungle, Get on Board, Gupy and OnlineJobs.ph jobs, NSE and BSE filings, Indian IPO GMP and subscription, Tickertape fundamentals, HKEX filings and CCASS, Indian MCA company data and new registrations, US import records, UK Gazette insolvency notices, Saudi Etimad tenders, Dubai and Abu Dhabi property registers, Indian and Brazilian property listings, Luma events, podcast transcripts, company domain lookup, ChatGPT product feeds and a Python/DuckDB code step. Use when the user asks to scrape, export, monitor or count these sources, wants a daily only-new feed, or needs the rows as JSON, CSV or Excel."
+description: "Get structured data from the 41 pay-per-result Apify Actors published by data_daemon: Indian job boards (Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, a ten-board feed and an MCP server), company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Oracle Recruiting Cloud), Jobgether, Welcome to the Jungle, Get on Board, Gupy and OnlineJobs.ph jobs, NSE and BSE filings, Indian IPO GMP and subscription, Tickertape fundamentals, HKEX filings and CCASS, Indian MCA company data and new registrations, US import records, UK Gazette insolvency notices, Saudi Etimad tenders, Dubai and Abu Dhabi property registers, Indian and Brazilian property listings, Luma events, podcast transcripts, Instagram Reels, TikTok and Facebook video transcripts, company domain lookup, ChatGPT product feeds and a Python/DuckDB code step. Use when the user asks to scrape, export, monitor or count these sources, wants a daily only-new feed, or needs the rows as JSON, CSV or Excel."
 author: Daemon Data
 author_url: https://apify.com/data_daemon
 license: MIT
 metadata:
-  version: "2.0"
+  version: "2.1"
   category: data-extraction
-  keywords: "apify, naukri, iimjobs, hirist, foundit, instahyre, shine, cutshort, apna, workindia, unstop, india-jobs, mcp, workday, greenhouse, lever, ashby, oracle-hcm, jobgether, welcome-to-the-jungle, getonbrd, gupy, onlinejobs-ph, nse, bse, ipo-gmp, tickertape, hkex, ccass, mca, cin, importyeti, uk-gazette, insolvency, etimad, dubai-land-department, ejari, abu-dhabi, magicbricks, zap-imoveis, luma, podcast-transcript, company-domain, chatgpt-product-feed, python, duckdb"
+  keywords: "apify, naukri, iimjobs, hirist, foundit, instahyre, shine, cutshort, apna, workindia, unstop, india-jobs, mcp, workday, greenhouse, lever, ashby, oracle-hcm, jobgether, welcome-to-the-jungle, getonbrd, gupy, onlinejobs-ph, nse, bse, ipo-gmp, tickertape, hkex, ccass, mca, cin, importyeti, uk-gazette, insolvency, etimad, dubai-land-department, ejari, abu-dhabi, magicbricks, zap-imoveis, luma, podcast-transcript, instagram-reels-transcript, tiktok-transcript, company-domain, chatgpt-product-feed, python, duckdb"
 ---
 
 # Daemon Data Actors on Apify
@@ -16,7 +16,7 @@ Disclosure: the author of this skill publishes the Actors it routes to (`data_da
 
 Full catalog with input and output fields: [`AGENTS.md`](../../AGENTS.md) in this repository (also at https://github.com/datadmon/apify-data-actors-examples/blob/main/AGENTS.md).
 
-**Prices** below were read from each Actor's live pricing on 2026-11-29. They are the list prices on Apify's Free and Starter plans; Scale plans pay 15% less and Business plans and above 30% less. Where a change is already scheduled, the new price and its date follow the arrow. "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. The Actor's Store page always shows the price for the user's plan. Rows that filters, only-new mode or skip lists leave out are not charged.
+**Prices** below were read from each Actor's live pricing on 2026-11-29 (Instagram Reels Transcript on 2026-11-30). They are the list prices on Apify's Free and Starter plans; Scale plans pay 15% less and Business plans and above 30% less. Where a change is already scheduled, the new price and its date follow the arrow. "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. The Actor's Store page always shows the price for the user's plan. Rows that filters, only-new mode or skip lists leave out are not charged.
 
 ## Which Actor
 
@@ -86,7 +86,8 @@ Full catalog with input and output fields: [`AGENTS.md`](../../AGENTS.md) in thi
 | The user wants | Actor | Price | Not for |
 |---|---|---|---|
 | Luma (lu.ma) events by city, category, keyword or organiser calendar: dates, venue, tickets, hosts | `data_daemon/luma-events-scraper` | $0.0015 per event, details included, + $0.001 start | Attendee or guest lists (never collected) |
-| Podcast transcripts from a show name, Apple Podcasts or Spotify link, RSS feed or audio/video file link | `data_daemon/podcast-transcript-api` | $0.0025 per audio minute (fast model), $0.005 (accurate model), $0.005 per publisher transcript; + $0.001 start | YouTube or web page links (returned with a note, not charged) |
+| Podcast transcripts from a show name, Apple Podcasts or Spotify link, RSS feed or audio/video file link | `data_daemon/podcast-transcript-api` | $0.0025 per audio minute (fast model), $0.005 (accurate model), $0.005 per publisher transcript; + $0.001 start | YouTube or web page links (returned with a note, not charged); Instagram, TikTok or Facebook videos (use Reels Transcript) |
+| Transcripts of public Instagram Reels, TikTok and Facebook videos from links or an Apify scraper dataset (Instagram Reel Scraper, TikTok and Facebook scrapers): text, timestamped segments, SRT, opening hook, post metadata | `data_daemon/reels-transcript-api` | $0.004 per audio minute (fast model), $0.008 (accurate model); + $0.001 start; no-speech, music and failed links free | YouTube links, private posts and stories (returned with an error, not charged); text shown on screen |
 | A ChatGPT Business Hub product feed (CSV / JSONL) from a Google Merchant feed, WooCommerce store, sitemap or product pages, checked against the spec | `data_daemon/chatgpt-product-feed-generator` | $0.001 per product row | Uploading the feed (the user uploads the file); Shopify storefront JSON (pass the store's Google Shopping feed or sitemap) |
 | Run Python (pandas) or DuckDB SQL on rows from the request or an Apify Dataset; post-process another Actor's results | `data_daemon/python-code-runner` | $0.002 per run incl. the first 10 s; $0.002 per further 10 s per GB; + $0.001 start | Jobs over 15 minutes, GPU work, code that needs the run's Apify token (withheld on purpose) |
 
@@ -97,7 +98,7 @@ If the request fits none of these, say so instead of picking the nearest Actor.
 1. **Pick the Actor** from the tables. For a company careers page, look at the URL: `oraclecloud.com/hcmUI/CandidateExperience` goes to the Oracle Actor; Workday, Greenhouse, Lever, Ashby and SmartRecruiters URLs go to Career Site Jobs API. Other platforms are not covered.
 2. **Read the live input schema** before building the input (field names, enums and defaults can change):
    `GET https://api.apify.com/v2/acts/data_daemon~<name>/builds/default` → `data.inputSchema` (JSON string), or `apify actors info data_daemon/<name> --input`.
-3. **Size the cost**: expected rows x price. Cap with the Actor's own limit field (`maxJobs`, `maxJobsPerQuery`, `maxJobsPerSearch`, `maxJobsPerSite`, `maxJobsPerBoard`, `maxResults`, `maxResultsPerSearch`, `maxItems`, `maxEvents`, `episodesPerPodcast`). Options that cost more: `includeLinkedData` (Gazette), `includeDetails` (Etimad), `includeIpoDetails` (IPO tracker), `fullProfile` (Tickertape; on by default in `stocks` mode), `output: "profile"` (ImportYeti), `model: "accurate"` (podcasts). Elsewhere descriptions are included in the price, and turning them off only makes runs faster. State the estimate when it is above about $1.
+3. **Size the cost**: expected rows x price. Cap with the Actor's own limit field (`maxJobs`, `maxJobsPerQuery`, `maxJobsPerSearch`, `maxJobsPerSite`, `maxJobsPerBoard`, `maxResults`, `maxResultsPerSearch`, `maxItems`, `maxEvents`, `episodesPerPodcast`). Options that cost more: `includeLinkedData` (Gazette), `includeDetails` (Etimad), `includeIpoDetails` (IPO tracker), `fullProfile` (Tickertape; on by default in `stocks` mode), `output: "profile"` (ImportYeti), `model: "accurate"` (podcasts and Reels transcripts). Elsewhere descriptions are included in the price, and turning them off only makes runs faster. State the estimate when it is above about $1.
 4. **Run**:
    ```bash
    curl -sS -X POST "https://api.apify.com/v2/acts/data_daemon~<name>/run-sync-get-dataset-items?clean=1" \
@@ -115,14 +116,14 @@ Two Actors also answer without a run:
 Save the input as an Apify task, schedule it, and turn on the Actor's only-new switch. Each Actor keeps the memory in the user's own account (`stateName` names it), and rows it skips are not charged. The switch has three names:
 
 - `onlyNewSinceLastRun`: Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, India Jobs Feed, Career Site Jobs API, Oracle, Jobgether, Welcome to the Jungle, Gupy, OnlineJobs.ph, Luma, Gazette, ImportYeti, Magicbricks, Zap Imóveis, new company registrations, podcast transcripts.
-- `onlyNew`: NSE, BSE, HKEX, Etimad, Dubai transactions, Dubai rent contracts, Dubai projects, Abu Dhabi, Get on Board.
+- `onlyNew`: NSE, BSE, HKEX, Etimad, Dubai transactions, Dubai rent contracts, Dubai projects, Abu Dhabi, Get on Board, Reels transcripts.
 - `onlyChanged`: India Company Data (watchlist mode).
 
 Explicit exclusions: `skipJobIds` (Naukri, IIMJobs, Hirist, foundit, Instahyre, Apna, Shine, Oracle, Career Site Jobs API, Jobgether, Welcome to the Jungle), `skipIds` (Cutshort, Unstop, WorkIndia, Gupy, OnlineJobs.ph, Get on Board, ImportYeti, Magicbricks, Zap Imóveis, new company registrations), `skipEventIds` (Luma). Ready scripts in this repository: `examples/only-new-jobs/` (Python, Node) and `n8n/iimjobs-new-jobs-to-google-sheets-and-slack.json`. Do not run two copies of the same feed at once.
 
 ## Minimal inputs
 
-One small input per Actor. Every field name was checked against the deployed input schema on 2026-11-29; values come from the schema's own defaults and examples. These inputs were not run for this page, so read the run's status message.
+One small input per Actor. Every field name was checked against the deployed input schema on 2026-11-29 (Instagram Reels Transcript on 2026-11-30); values come from the schema's own defaults and examples. These inputs were not run for this page, so read the run's status message.
 
 | Actor | Input |
 |---|---|
@@ -164,5 +165,6 @@ One small input per Actor. Every field name was checked against the deployed inp
 | `zap-imoveis-vivareal-scraper` | `{"locations":["São Paulo, SP"],"business":"sale","maxResults":20}` |
 | `luma-events-scraper` | `{"cities":["London"],"maxEvents":20}` |
 | `podcast-transcript-api` | `{"podcasts":["https://podcasts.apple.com/us/podcast/up-first-from-npr/id1222114325"],"episodesPerPodcast":1}` |
+| `reels-transcript-api` | `{"urls":["https://www.instagram.com/reel/DKuRMDEsbYB/"],"maxItems":10}` |
 | `chatgpt-product-feed-generator` | `{"merchantFeedUrls":["https://datadmon.github.io/data/samples/google-merchant-sample-feed.xml"],"maxItems":20}` |
 | `python-code-runner` | `{"rows":[{"category":"a","price":2,"qty":3},{"category":"b","price":5,"qty":1}],"sql":"SELECT category, sum(price * qty) AS total FROM rows GROUP BY category"}` |
