@@ -1,25 +1,129 @@
 # AGENTS.md - Daemon Data actors on Apify
 
-Machine-readable notes for AI agents, coding assistants and MCP clients that need structured data from the France-focused public Welcome to the Jungle board, Indian job boards, Oracle Recruiting Cloud career sites, Indian IPO/stock sources, the Dubai Land Department, The Gazette (UK insolvency) or Luma (lu.ma) events. All actors are published by `data_daemon` on Apify Store (https://apify.com/data_daemon), run on Apify's platform, read each site's own JSON endpoints (no login, no proxy), and charge per record returned. Prices below are list prices on 2026-10-18 (Foundit and Luma: 2026-10-21); the actor page shows the price for the user's plan. Input examples marked "verified" returned data on the date shown (2026-10-18 unless stated).
+Machine-readable notes for AI agents, coding assistants and MCP clients that need structured data from the 40 public actors published by `data_daemon` on Apify Store (https://apify.com/data_daemon): Indian job boards with a ten-board feed and an MCP server, company career sites, remote and regional job boards, NSE/BSE/HKEX filings, Indian IPOs and stock fundamentals, Indian company records, US import records, UK insolvency notices, Saudi tenders, Dubai and Abu Dhabi property registers, Indian and Brazilian property listings, Luma events, podcast transcripts, company domains, ChatGPT product feeds and a Python/DuckDB code step. They run on Apify's platform, read public sources without logging in, and charge per record returned. Prices: section 1.1. Input examples marked "verified" returned data on the date shown (2026-10-18 unless stated); the minimal inputs in 3.13 were checked against the live input schemas on 2026-11-29 but not run.
 
 ## 1. Which actor
 
+**Jobs in India**
+
 | The user wants | Use | Not for |
 |---|---|---|
-| Run their own Python (pandas, numpy) or DuckDB SQL on rows from a JSON array or an Apify Dataset; post-process another Actor's results; a Python or SQL step for n8n, Make or Zapier; errors returned as a data row | `data_daemon/python-code-runner` | Jobs over 15 minutes, GPU work, code that needs the run's Apify token (it is withheld from the code on purpose) |
-| Company name to official domain and website with a confidence score and alternatives; domain to the company's LinkedIn page and social profiles; bulk lead-list or CRM enrichment | `data_daemon/company-domain-finder` | People, e-mail addresses or phone numbers; small local businesses that appear in no public company index |
-| LATAM Get on Board tech jobs with monthly USD salary, full descriptions, company profiles and persistent only-new feeds | `data_daemon/getonbrd-jobs-scraper` | Candidate profiles; worldwide remote eligibility inferred from the remote flag; annual or original local-currency salary |
-| Public Welcome to the Jungle jobs: France-focused board, including its postings abroad; full descriptions, public company metadata, contract/remote filters and only-new feeds | `data_daemon/welcome-to-the-jungle-jobs-scraper` | Separate Otta/US/UK personalized matching inventory; normalized salary benchmarks (raw source units vary); more than 1,000 hits per source search |
-| Indian management, MBA, finance, consulting, CA/CFA, sales, HR, senior roles; salary bands (when disclosed); applicant counts; who is hiring in India | `data_daemon/iimjobs-jobs-scraper` | Tech roles (use Hirist); Naukri/LinkedIn/Indeed (not covered) |
-| Indian software, data, DevOps, product-tech roles; skills demand; tech salary bands | `data_daemon/hirist-jobs-scraper` | Non-tech roles (use IIMJobs) |
-| Indian jobs across every function and level on foundit.in (Monster India): freshers, sales, BPO, nursing, accounting, operations, IT; applicant and view counts; employer vs staffing agency; apply links to employer career sites | `data_daemon/foundit-jobs-scraper` | Naukri/LinkedIn/Indeed (not covered); senior management and MBA roles (IIMJobs has deeper coverage) |
-| Indian tech jobs at product companies and startups on Instahyre (engineering, data, DevOps, product, design); company headcount, founding year and size band; work-from-home roles; hiring by company or company size | `data_daemon/instahyre-jobs-scraper` | Non-tech roles (IIMJobs, Foundit); salary bands (Instahyre does not publish pay); applicant counts (Hirist, IIMJobs) |
-| Every open job of one employer whose careers page is on Oracle Recruiting Cloud / Fusion HCM (`*.oraclecloud.com/hcmUI/CandidateExperience/...`): JPMorgan Chase, Marriott, Oracle, Kotak, DTCC and thousands more | `data_daemon/oracle-hcm-jobs-scraper` | Workday, Taleo, Greenhouse, Lever, SuccessFactors sites |
-| Indian IPOs: live grey market premium (GMP), QIB/NII/retail subscription, open/close/listing dates, mainboard vs SME, full IPO detail pages | `data_daemon/india-ipo-tracker` | Non-Indian IPOs; secondary-market prices (use Tickertape) |
-| NSE/BSE listed companies: index constituents (NIFTY 50/100/500, NIFTY BANK, SENSEX), ratio screener, full fundamentals profile per stock | `data_daemon/tickertape-stocks-scraper` | Intraday tick data; derivatives; mutual fund NAVs |
-| Dubai real-estate transactions from the official DLD register: sales (incl. off-plan), mortgages, gifts, with AED value, size and price per sqm | `data_daemon/dubai-property-transactions` | Listings/asking prices; rental contracts; other emirates |
-| UK corporate insolvency notices from The Gazette: winding-up petitions (incl. HMRC), orders, administrations, liquidations, creditor meetings, with company number, addresses and insolvency practitioner | `data_daemon/uk-gazette-insolvency-notices` | Companies House filings; Scottish/Irish court records outside The Gazette |
-| Upcoming Luma (lu.ma) events by city, category, keyword or organiser calendar: dates, venue, GPS, ticket prices, guest count, hosts with social handles | `data_daemon/luma-events-scraper` | Eventbrite, Meetup (not covered); attendee or guest lists (never collected) |
+| Naukri.com jobs: salary in LPA, experience, skills, applicants, views, AmbitionBox rating; whole-board daily export | `data_daemon/naukri-jobs-scraper` | Recruiter names or contact details (not collected) |
+| Management, MBA, finance, consulting, CA/CFA, sales and HR roles (IIMJobs) | `data_daemon/iimjobs-jobs-scraper` | Tech roles (use Hirist) |
+| Software, data, DevOps and product-tech roles (Hirist.tech) | `data_daemon/hirist-jobs-scraper` | Non-tech roles (use IIMJobs) |
+| foundit.in (Monster India) jobs in every function: freshers, sales, BPO, nursing, accounting; applicant and view counts | `data_daemon/foundit-jobs-scraper` | Senior management and MBA roles (IIMJobs goes deeper) |
+| Tech jobs at Indian product companies and startups with company headcount and size band (Instahyre) | `data_daemon/instahyre-jobs-scraper` | Salary or applicant counts (the site does not publish them) |
+| Shine.com jobs by keyword and city with salary range, skills, industry | `data_daemon/shine-jobs-scraper` | A newest-first whole-board export (an empty search is not sorted by date); recruiter contact fields |
+| Startup and tech jobs on Cutshort with salary range, remote policy, company stage | `data_daemon/cutshort-jobs-scraper` | Names of recruiters or company team members |
+| Entry-level and frontline jobs on Apna (telecaller, delivery, sales, field); full-board export | `data_daemon/apna-jobs-scraper` | Recruiter names, phone numbers or e-mail addresses |
+| WorkIndia blue-collar jobs with monthly salary range, locality and PIN | `data_daemon/workindia-jobs-scraper` | Experience filters; normalised gender or work-arrangement values (copied as the employer wrote them) |
+| Unstop jobs, internships, hackathons, competitions, quizzes, workshops, scholarships | `data_daemon/unstop-scraper` | Candidate or participant data |
+| One search over ten Indian boards in one schema, cross-board duplicates folded | `data_daemon/india-jobs-feed` | LinkedIn or Indeed (not included); a single board (call that board's Actor) |
+| An AI agent searching those ten boards over MCP (tools `search_jobs`, `search_all_boards`, `new_jobs_since`, `list_boards`) | `data_daemon/india-jobs-mcp` | Large exports (at most 100 jobs per board per call; use India Jobs Feed or the board Actor) |
+
+**Jobs elsewhere**
+
+| The user wants | Use | Not for |
+|---|---|---|
+| Jobs from company career sites on Workday, Greenhouse, Lever, Ashby and SmartRecruiters in one schema; cross-company search over a built-in list of about 10,600 employers | `data_daemon/career-site-jobs-scraper` | Oracle Recruiting Cloud sites (use the Oracle Actor); employers not on the list unless their URL is given |
+| Every open job on one employer's Oracle Recruiting Cloud / Fusion HCM site (`*.oraclecloud.com/hcmUI/CandidateExperience/...`) | `data_daemon/oracle-hcm-jobs-scraper` | Workday, Greenhouse, Lever, Ashby, SmartRecruiters (use Career Site Jobs API) |
+| Remote jobs on Jobgether with the countries a job is open to, salary when shown, apply link | `data_daemon/jobgether-jobs-scraper` | Hybrid or on-site jobs; recruiter contact details |
+| Welcome to the Jungle public jobs (France-focused board, including postings abroad) | `data_daemon/welcome-to-the-jungle-jobs-scraper` | The separate Otta/US/UK matching inventory; salary benchmarks (employer-entered units vary) |
+| Get on Board LATAM tech jobs with monthly USD salary and country eligibility | `data_daemon/getonbrd-jobs-scraper` | Candidate profiles; annual or local-currency salary |
+| Brazilian jobs (vagas) on the Gupy portal by keyword, state and city | `data_daemon/gupy-jobs-scraper` | Salaries (the portal does not show them) |
+| OnlineJobs.ph remote and virtual-assistant jobs with wage parsed to min/max/currency/period | `data_daemon/onlinejobs-ph-scraper` | Employer contact details (not on public pages) |
+
+**Markets and listed companies**
+
+| The user wants | Use | Not for |
+|---|---|---|
+| NSE filings: announcements, corporate actions, board meetings, bulk/block deals, credit ratings, shareholding, insider trading, takeover disclosures, quarterly results as numbers | `data_daemon/nse-corporate-announcements` | Prices or a push stream (it is a polled feed); BSE-only filings |
+| BSE filings: announcements, corporate actions, board meetings, results calendar, bulk/block deals | `data_daemon/bse-corporate-announcements` | Credit ratings, shareholding or insider trading (the NSE Actor has them) |
+| Indian IPOs: live GMP and GMP history, QIB/NII/retail subscription, calendar, listing gains, mainboard and SME | `data_daemon/india-ipo-tracker` | Non-Indian IPOs; secondary-market prices (use Tickertape) |
+| NSE/BSE index constituents, a ratio screener, full fundamentals profiles (Tickertape) | `data_daemon/tickertape-stocks-scraper` | Intraday tick data, derivatives, mutual fund NAVs |
+| HKEX announcements, director and substantial-shareholder dealings, CCASS shareholding by participant | `data_daemon/hkex-news-filings` | Prices and turnover; document text; CCASS history older than 12 months |
+
+**Companies, trade and public records**
+
+| The user wants | Use | Not for |
+|---|---|---|
+| Indian company by CIN or name (MCA): status, capital, registered office, company e-mail, directors with DIN; watchlist of changes | `data_daemon/india-company-data` | LLPs (not covered yet); directors' phone numbers or personal e-mail |
+| Newly incorporated Indian companies by date: CIN, type, RoC, state, activity, capital | `data_daemon/india-new-company-registrations` | Director names (not collected); complete LLP coverage |
+| Company name to official domain and website with a confidence score; domain to LinkedIn page and social links | `data_daemon/company-domain-finder` | People, e-mail addresses or phone numbers; small local businesses that appear in no public company index |
+| US import records (ImportYeti): bills of lading per importer or supplier, or a company profile with top suppliers | `data_daemon/importyeti-scraper` | Air and land shipments; imports into other countries |
+| UK insolvency notices from The Gazette: winding-up petitions, orders, administrations, liquidations, creditor meetings | `data_daemon/uk-gazette-insolvency-notices` | Companies House filings |
+| Saudi government tenders and award results from Etimad | `data_daemon/saudi-etimad-tenders` | Tenders outside the Etimad portal |
+
+**Real estate**
+
+| The user wants | Use | Not for |
+|---|---|---|
+| Dubai registered sales (incl. off-plan), mortgages and gifts from the DLD register, AED value, price per sqm | `data_daemon/dubai-property-transactions` | Listings or asking prices; rent contracts; other emirates |
+| Dubai registered rent contracts (Ejari): annual rent, rent per sqm, new vs renewed | `data_daemon/dubai-rent-contracts` | Tenant or landlord names; asking rents |
+| Dubai development projects (DLD register): developer, status, value, escrow, % completed; registered developers | `data_daemon/dubai-real-estate-projects` | Unit-level sales (use the DLD transactions Actor); projects outside the current-year register |
+| Abu Dhabi property sales from ADREC market data since 2019 | `data_daemon/abu-dhabi-property-transactions` | Mortgages, gifts, leases or rents; buyer or seller names |
+| Indian property listings on Magicbricks: price, price per sq ft, BHK, locality, project | `data_daemon/magicbricks-property-scraper` | Owner or agent phone numbers; registered sale prices |
+| Brazilian property listings on Zap Imóveis and VivaReal: price, condo fee, IPTU, area, coordinates | `data_daemon/zap-imoveis-vivareal-scraper` | Registered sale prices (listings carry asking prices) |
+
+**Events, media and tools**
+
+| The user wants | Use | Not for |
+|---|---|---|
+| Luma (lu.ma) events by city, category, keyword or organiser calendar: dates, venue, tickets, hosts | `data_daemon/luma-events-scraper` | Attendee or guest lists (never collected) |
+| Podcast transcripts from a show name, Apple Podcasts or Spotify link, RSS feed or audio/video file link | `data_daemon/podcast-transcript-api` | YouTube or web page links (returned with a note, not charged) |
+| A ChatGPT Business Hub product feed (CSV / JSONL) from a Google Merchant feed, WooCommerce store, sitemap or product pages, checked against the spec | `data_daemon/chatgpt-product-feed-generator` | Uploading the feed (the user uploads the file); Shopify storefront JSON (pass the store's Google Shopping feed or sitemap) |
+| Run Python (pandas) or DuckDB SQL on rows from the request or an Apify Dataset; post-process another Actor's results | `data_daemon/python-code-runner` | Jobs over 15 minutes, GPU work, code that needs the run's Apify token (withheld on purpose) |
+
+If the request fits none of these, say so instead of picking the nearest actor (see section 4).
+
+### 1.1 Prices (read from each actor's live pricing on 2026-11-29)
+
+List prices on Apify's Free and Starter plans; Scale plans pay 15% less, Business plans and above 30% less. A scheduled change is shown after the arrow with its date. "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. Rows that filters, only-new mode or skip lists leave out are not charged. The actor page shows the price for the user's plan.
+
+| Actor | Actor id | Price |
+|---|---|---|
+| `data_daemon/naukri-jobs-scraper` | `DOYOSKHQvhLynNBd7` | $0.0008 per job, details included, + $0.001 start |
+| `data_daemon/iimjobs-jobs-scraper` | `fEBnL9mUQr81TGuh4` | $0.002 per job, description included, + $0.001 start → $0.005 per job from 2026-12-03 |
+| `data_daemon/hirist-jobs-scraper` | `z2fAtS4KgvaqkK85b` | $0.002 per job, description included, + $0.001 start → $0.005 per job from 2026-12-03 |
+| `data_daemon/foundit-jobs-scraper` | `UdAJvB5H72gNbfQfM` | $0.0008 per job, description included, + $0.001 start |
+| `data_daemon/instahyre-jobs-scraper` | `GMe0nzJEhMj9PV8Mb` | $0.0008 per job, description included, + $0.001 start |
+| `data_daemon/shine-jobs-scraper` | `q1hOetk2h2sebleR2` | $0.0008 per job, description included, + $0.001 start |
+| `data_daemon/cutshort-jobs-scraper` | `3UpZjg2ohiuXiVqsk` | $0.0008 per job + $0.001 start |
+| `data_daemon/apna-jobs-scraper` | `B2p841zTWw3MlLWxy` | $0.0008 per job, description included, + $0.001 start |
+| `data_daemon/workindia-jobs-scraper` | `xwVW54YeKxvNMEmaW` | $0.0008 per job + $0.001 start |
+| `data_daemon/unstop-scraper` | `g822pXuHqVz1LRaxK` | $0.0015 per listing + $0.001 start |
+| `data_daemon/india-jobs-feed` | `4i5PwMsrMLQ4GCFxH` | No fee of its own (a little platform usage); each board Actor charges its own per-job price |
+| `data_daemon/india-jobs-mcp` | `0mCza1qIWqj6fu3uj` | The server charges nothing; each board's per-job price applies, plus Standby platform usage |
+| `data_daemon/career-site-jobs-scraper` | `3HfhejYK8brznYLcG` | $0.001 per job, description included, + $0.001 start |
+| `data_daemon/oracle-hcm-jobs-scraper` | `ADeJJ5VJCcUqYI87X` | $0.002 per job, details included, + $0.001 start → $0.005 per job from 2026-12-03 |
+| `data_daemon/jobgether-jobs-scraper` | `oQDt3G0SuaslWyJec` | $0.0008 per job + $0.001 start |
+| `data_daemon/welcome-to-the-jungle-jobs-scraper` | `rJLnujVhP6ucdnrof` | $0.0008 per job, description included, + $0.001 start |
+| `data_daemon/getonbrd-jobs-scraper` | `S9jm2Eykh93efOMpg` | $0.0008 per job, description included, + $0.001 start |
+| `data_daemon/gupy-jobs-scraper` | `nUNyemqHBGy9ZfzAt` | $0.0008 per job, description included, + $0.001 start |
+| `data_daemon/onlinejobs-ph-scraper` | `aB8dgZ90P3f9LQtO4` | $0.0008 per job + $0.001 start → $0.002 per job from 2026-12-07 |
+| `data_daemon/nse-corporate-announcements` | `eSClXUsJuOu5RdzmW` | $0.003 per row → $0.005 from 2026-12-07 |
+| `data_daemon/bse-corporate-announcements` | `86mVYH25XQi6IcJn7` | $0.003 per row |
+| `data_daemon/india-ipo-tracker` | `Q8tYzzX5YLgPLbQu4` | $0.003 per report row → $0.005 from 2026-12-07; $0.015 per IPO detail page |
+| `data_daemon/tickertape-stocks-scraper` | `LjrpONBpsSkqWrHs5` | $0.002 per index or screener row; $0.02 per full profile (`fullProfile`) |
+| `data_daemon/hkex-news-filings` | `qtn4fSQcCZUvhUjW3` | $0.003 per announcement or dealing row; $0.001 per CCASS row |
+| `data_daemon/india-company-data` | `z0EYyFoqRpeqe0qMa` | $0.003 per company + $0.001 start; not-found free |
+| `data_daemon/india-new-company-registrations` | `Z4okzsYXSCsoUfUXg` | $0.003 per company + $0.001 start |
+| `data_daemon/company-domain-finder` | `roygup1whhOGJLYtw` | $0.0006 per company found + $0.001 start; not-found free |
+| `data_daemon/importyeti-scraper` | `BtLGgUkBwf8NFc4Cl` | $0.002 per shipment; $0.01 per company profile; + $0.001 start |
+| `data_daemon/uk-gazette-insolvency-notices` | `4We8IBpLtJp6OkQd8` | $0.002 per notice + $0.003 per structured record (`includeLinkedData`) |
+| `data_daemon/saudi-etimad-tenders` | `exAkYmXl5W8aoBart` | $0.003 per tender + $0.007 per detail page (`includeDetails`) |
+| `data_daemon/dubai-property-transactions` | `fSoMCyHMdU0YHp4kk` | $0.002 per transaction (since 2026-11-29) |
+| `data_daemon/dubai-rent-contracts` | `sWQ0zNlAEiVGQhnkG` | $0.001 per row → $0.002 from 2026-12-07 |
+| `data_daemon/dubai-real-estate-projects` | `hWi68uNKaalGylgiP` | $0.005 per record |
+| `data_daemon/abu-dhabi-property-transactions` | `kekPVFHgEf84zp1O2` | $0.002 per sale (since 2026-11-29) |
+| `data_daemon/magicbricks-property-scraper` | `hR1IF1Ih1Z2XgF1Zh` | $0.001 per listing + $0.001 start |
+| `data_daemon/zap-imoveis-vivareal-scraper` | `RBeudBKQMko3wcD0p` | $0.001 per listing + $0.001 start |
+| `data_daemon/luma-events-scraper` | `51GnTTp3L9zzrKcb7` | $0.0015 per event, details included, + $0.001 start |
+| `data_daemon/podcast-transcript-api` | `UsQxoKWkJ1eolxgIU` | $0.0025 per audio minute (fast model), $0.005 (accurate model), $0.005 per publisher transcript; + $0.001 start |
+| `data_daemon/chatgpt-product-feed-generator` | `6cuh8ouL5WfAtpXi1` | $0.001 per product row |
+| `data_daemon/python-code-runner` | `EokV1Lm140iPjW5Er` | $0.002 per run incl. the first 10 s; $0.002 per further 10 s per GB; + $0.001 start |
+
+Price changes already submitted: IIMJobs, Hirist and Oracle $0.002 → $0.005 per job from 2026-12-03; India IPO Tracker report row $0.003 → $0.005, NSE filing row $0.003 → $0.005, Dubai rent contract $0.001 → $0.002 and OnlineJobs.ph $0.0008 → $0.002 per job from 2026-12-07 (00:00 UTC). Dubai DLD transactions and Abu Dhabi sales have been $0.002 per row since 2026-11-29.
 
 ## 2. How to call any of them
 
@@ -40,12 +144,12 @@ curl -sS "https://api.apify.com/v2/datasets/{datasetId}/items?clean=1&limit=1000
 curl -sS "https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper/builds/default" -H "Authorization: Bearer $APIFY_TOKEN"   # -> data.inputSchema (JSON string)
 ```
 
-Other routes: Apify MCP server `https://mcp.apify.com?tools=data_daemon/iimjobs-jobs-scraper,data_daemon/india-ipo-tracker` (comma-separate any of the names above; Bearer header or OAuth; tools `search-actors`, `fetch-actor-details`, `call-actor` are also available), Apify CLI `apify call data_daemon/<name> -i '<json>'`, SDKs `apify-client` (Python, Node). Ready scripts: [`examples/run-sync/`](examples/run-sync/), [`examples/only-new-jobs/`](examples/only-new-jobs/).
+Other routes: Apify MCP server `https://mcp.apify.com?tools=data_daemon/iimjobs-jobs-scraper,data_daemon/india-ipo-tracker` (comma-separate any of the names above; Bearer header or OAuth; tools `search-actors`, `fetch-actor-details`, `call-actor` are also available); India Jobs MCP's own server `https://data-daemon--india-jobs-mcp.apify.actor/mcp` (Streamable HTTP, Bearer header); India Company Data's lookup API `GET https://data-daemon--india-company-data.apify.actor/company/<CIN>` or `/search?name=<registered name>` (Bearer header, no run to start); Apify CLI `apify call data_daemon/<name> -i '<json>'`, SDKs `apify-client` (Python, Node). Ready scripts: [`examples/run-sync/`](examples/run-sync/), [`examples/only-new-jobs/`](examples/only-new-jobs/).
 
 Rules of thumb:
-- **Size the cost first**: records x price per event. Cap with `maxJobs`, `maxJobsPerSite`, `maxItems`, `maxEvents`. Tell the user the estimate when it is above about $1.
-- **Turn off detail fetching when the user only needs counts or titles** (`includeDescription`, `includeDetails`, `includeLinkedData`, `includeIpoDetails` are on by default on the actors that have them and double the per-record price on IIMJobs, Hirist, Oracle and Gazette; on Foundit, Instahyre and Luma they only change speed, not price).
-- **Daily feeds**: for IIMJobs/Hirist/Foundit/Instahyre set `postedWithinDays: 1` (on Instahyre the date is checked per job page, so prefer `onlyNewSinceLastRun` there) and, if the live schema has it, `onlyNewSinceLastRun: true` (actor-side memory per search, skipped jobs not charged; `stateName` names the search) or `skipJobIds: [...]`. Luma has the same `onlyNewSinceLastRun` / `stateName` plus `skipEventIds`. Always de-duplicate on `id` client-side too.
+- **Size the cost first**: records x price per event (section 1.1). Cap with the actor's own limit field: `maxJobs`, `maxJobsPerQuery`, `maxJobsPerSearch`, `maxJobsPerSite`, `maxJobsPerBoard`, `maxResults`, `maxResultsPerSearch`, `maxItems`, `maxEvents`, `episodesPerPodcast`. Tell the user the estimate when it is above about $1.
+- **Options that cost more**: `includeLinkedData` on Gazette (+$0.003 per notice, on by default), `includeDetails` on Etimad (+$0.007 per tender), `includeIpoDetails` on the IPO tracker ($0.015 per IPO), `fullProfile` on Tickertape ($0.02 per profile, on by default in `stocks` mode), `output: "profile"` on ImportYeti ($0.01 per profile), `model: "accurate"` on podcast transcripts ($0.005 per minute). On every other actor descriptions and details are included in the row price (on IIMJobs, Hirist and Oracle since 2026-11-02); turning them off only makes runs faster.
+- **Daily feeds**: save the input as a task, schedule it and turn on the actor's only-new switch (memory in the user's account, named by `stateName`; skipped rows not charged). The switch is `onlyNewSinceLastRun` on the job boards (except Get on Board), India Jobs Feed, Career Site Jobs API, Oracle, Luma, Gazette, ImportYeti, Magicbricks, Zap Imóveis, new company registrations and podcast transcripts; `onlyNew` on NSE, BSE, HKEX, Etimad, Get on Board and the Dubai and Abu Dhabi registers; `onlyChanged` (watchlist) on India Company Data. Explicit exclusions are `skipJobIds`, `skipIds` or `skipEventIds` depending on the actor (read the live schema). On Instahyre the date is checked per job page, so prefer only-new mode over `postedWithinDays: 1` there. Always de-duplicate on the id field client-side too.
 - **Never fill gaps**: salaries are hidden on most Indian postings (`salaryHidden: true`); report the count of disclosed salaries next to any statistic.
 - **Run-sync limit**: 300 s. Full-board exports and big Oracle tenants (JPMC has 7,000+ open jobs) need the async pattern.
 
@@ -78,13 +182,14 @@ Input (verified: `{"queries":["product manager"],"postedWithinDays":7,"maxJobsPe
 | `locations` string[] | city filter matched against the job's listed cities: `Bangalore`, `Mumbai`, `Delhi NCR`, `Gurgaon`, `Pune`, `Hyderabad`, `Chennai`, `Remote`, `Anywhere in India` |
 | `minExperience` / `maxExperience` int | years; overlap with the posting's range |
 | `postedWithinDays` int | 1, 3, 7, 15, 30; omit for all |
-| `includeDescription` bool (default true) | full JD text + HTML and company profile; +$0.002 per job |
+| `includeDescription` bool (default true) | full JD text + HTML and company profile; included in the job price |
 | `maxJobsPerQuery` int (default 40), `maxJobs` int (0 = no cap) | cost caps |
 | `onlyNewSinceLastRun` bool, `stateName` string, `skipJobIds` array | monitor mode and explicit exclusions; read the live schema |
+| `allJobs` bool | every job on the board, no keyword |
 
 Output, one record per job: `id`, `site`, `url`, `title`, `designation`, `company` {`name`, `domain`, `logo`, `confidential`, `ambitionBoxRating`, `ambitionBoxReviews`, `ambitionBoxUrl`, `about`}, `recruiter` {`designation`; `name` only where the board shows it publicly, otherwise masked}, `experienceMinYears`, `experienceMaxYears`, `salaryMinLpa`, `salaryMaxLpa`, `salaryHidden`, `locations` [], `remote`, `skills` [], `mandatorySkills` [], `applicants`, `postedAt` (ISO), `description`, `descriptionHtml` (with `includeDescription`), `query`, `scrapedAt`.
 
-Cost: `job` $0.002 + `job-description` $0.002 → $4 per 1,000 jobs with descriptions, $2 without.
+Cost: `job` $0.002 with the description included ($2 per 1,000 jobs) plus one `apify-actor-start` event of $0.001 per run; $0.005 per job from 2026-12-03.
 
 ### 3.2 Hirist.tech Jobs Scraper - `data_daemon/hirist-jobs-scraper` (`z2fAtS4KgvaqkK85b`)
 
@@ -98,7 +203,7 @@ Input (verified: `{"queries":["python developer"],"postedWithinDays":7,"maxJobsP
 { "queries": ["data engineer", "python developer"], "locations": ["Bangalore", "Remote"], "postedWithinDays": 1, "includeDescription": false, "maxJobsPerQuery": 200 }
 ```
 
-Output and cost: as 3.1 (`job` $0.002 + `job-description` $0.002).
+Output and cost: as 3.1 (`job` $0.002 with the description, + $0.001 per run; $0.005 per job from 2026-12-03).
 
 ### 3.3 Oracle HCM / Recruiting Cloud Jobs Scraper - `data_daemon/oracle-hcm-jobs-scraper` (`ADeJJ5VJCcUqYI87X`)
 
@@ -128,12 +233,13 @@ Input (verified: Oracle CX_45001 with `"keyword":"engineer","maxJobsPerSite":3` 
 | `location` string | as typed on the site, e.g. `India`, `London`, `Texas, United States` |
 | `postedWithinDays` int | Oracle supports exactly 7 or 30 (other values round up) |
 | `workplaceTypes` string[] | `ORA_REMOTE`, `ORA_HYBRID`, `ORA_ON_SITE` |
-| `includeDetails` bool (default true) | full description, qualifications, responsibilities, flex fields; +$0.002 per job |
+| `includeDetails` bool (default true) | full description, qualifications, responsibilities, flex fields; included in the job price |
 | `maxJobsPerSite` int (default 50; 0 = all), `maxJobs` int | cost caps |
+| `onlyNewSinceLastRun` bool, `stateName` string, `skipJobIds` string[] | monitor mode and explicit exclusions |
 
 Output, one record per requisition: `id`, `title`, `url`, `applyUrl`, `tenantHost`, `careerSite` {`origin`, `siteNumber`, `name`}, `postedDate`, `externalPostedStartDate`, `language`, `primaryLocation`, `country`, `locations` [], `remote`, `workplaceType`, `jobFunction`, `category`, `hotJob`, `trending`, `shortDescription`, and with `includeDetails`: `description`, `descriptionHtml`, `qualifications`, `responsibilities`, `corporateDescription`, `skills` [], `flexFields` {employer-defined, e.g. `Role`, `Job Type`}; plus `scrapedAt`. The employer name is `careerSite.name`.
 
-Cost: `job` $0.002 + `job-details` $0.002.
+Cost: `job` $0.002 with details included, plus one `apify-actor-start` event of $0.001 per run; $0.005 per job from 2026-12-03. Workday, Greenhouse, Lever, Ashby and SmartRecruiters sites: use `data_daemon/career-site-jobs-scraper`.
 
 ### 3.4 India IPO Tracker - `data_daemon/india-ipo-tracker` (`Q8tYzzX5YLgPLbQu4`)
 
@@ -149,15 +255,16 @@ Input (verified: `{"reports":["gmp"],"maxItems":5}` → 5 rows):
 
 | Field | Notes |
 |---|---|
-| `reports` string[] | `currentIpos` (status, price band, lot, dates), `gmp` (live grey market premium), `subscription` (QIB/NII/retail multiples), `calendar` (events). Other values exist in the schema (`ipoList`, `gmpPerformance`, `listingPerformance`); check the actor page before relying on them. |
+| `reports` string[] (default `["gmp", "calendar"]`) | `currentIpos` (status, price band, lot, dates), `gmp` (live grey market premium), `subscription` (QIB/NII/retail multiples), `calendar` (events), `gmpHistory` (day-by-day GMP, with `ipoNames`). Other values exist in the schema (`ipoList`, `gmpPerformance`, `listingPerformance`); check the actor page before relying on them. |
 | `category` | `all`, `mainboard`, `sme` |
 | `includeIpoDetails` bool (default false) | one `ipoDetail` record per IPO: price band, lot size, timetable, reservation, anchors, financials, objects; $0.015 each |
-| `financialYear` string | e.g. `2025-26`, for list reports |
+| `year` int | calendar year for the year-based reports |
+| `ipoNames` string[] | IPOs for `gmpHistory` |
 | `maxItems` int | 0 = no limit |
 
 Output, one record per report row with `reportType` set: common `ipoName`, `slug`, `url`, `category` (Mainboard/SME), `status`, `openDate`, `closeDate`, `listingDate`, `issuePrice`, `issueSizeCr`, `lotSize`, `scrapedAt`; `gmp` rows add `gmp`, `gmpPercent`, `gmpText`, `rating`, `subscriptionText`, `priceToEarnings`, `allotmentDate`, `anchorInvestors`, `updatedOn`; `subscription` rows add `qibX`, `niiX`, `sNiiX`, `bNiiX`, `retailX`, `totalX`, `applications`, `subscriptionAsOn`. Every row also carries `fields` (all source columns, cleaned) and `meta` (hidden machine columns such as ISIN/symbol).
 
-Cost: `report-row` $0.003; `ipo-detail` $0.015.
+Cost: `report-row` $0.003 ($0.005 from 2026-12-07); `ipo-detail` $0.015.
 
 ### 3.5 Tickertape India Stocks Scraper - `data_daemon/tickertape-stocks-scraper` (`LjrpONBpsSkqWrHs5`)
 
@@ -192,7 +299,7 @@ https://apify.com/data_daemon/dubai-property-transactions - registered transacti
 
 Use when: sold prices and price per sqm by area/project; off-plan vs ready sales volumes; mortgage registrations; weekly market stats for Dubai; comps for a valuation.
 
-Input (verified: `{"transactionGroup":"sales","maxItems":3}` → 3 rows; dates default to the last 7 days):
+Input (verified: `{"transactionGroup":"sales","maxItems":3}` → 3 rows; dates default to the last 7 days, `daysBack`):
 
 ```json
 { "fromDate": "2026-10-01", "toDate": "2026-10-07", "transactionGroup": "sales", "offPlan": "all", "usage": "residential", "propertyType": "unit", "maxItems": 2000 }
@@ -200,7 +307,7 @@ Input (verified: `{"transactionGroup":"sales","maxItems":3}` → 3 rows; dates d
 
 | Field | Notes |
 |---|---|
-| `fromDate` / `toDate` `YYYY-MM-DD` | default: 7 days ago → today |
+| `fromDate` / `toDate` `YYYY-MM-DD` | explicit range; otherwise `daysBack` (default 7, up to 365) |
 | `transactionGroup` | `all`, `sales`, `mortgages`, `gifts` |
 | `offPlan` | `all`, `offplan`, `ready` |
 | `freehold` | `all`, `freehold`, `nonfreehold` |
@@ -209,10 +316,12 @@ Input (verified: `{"transactionGroup":"sales","maxItems":3}` → 3 rows; dates d
 | `areaId` string | one DLD area id (each row carries its `areaId`) |
 | `includeArabic` bool | adds Arabic names |
 | `maxItems` int (default 200; 0 = all in range) | a busy week has 5,000+ sales |
+| `onlyNew` bool, `stateName` string | daily feed: each transaction delivered once |
+| `sort`, `dateFilter` | `TRANSACTION_NUMBER_ASC` / `TRANSACTION_NUMBER_DESC`; filter on `transactionDate` or `dldBusinessDay` |
 
 Output, one record per transaction: `transactionNumber`, `transactionDate`, `transactionDateTime`, `group`, `groupId`, `procedure` (e.g. `Sell`, `Sell - Pre registration`, `Mortgage Registration`), `procedureId`, `usage`, `offPlan`, `freehold`, `area`, `areaId`, `project`, `masterProject`, `propertyType`, `propertySubType`, `rooms`, `parking`, `buildingAge`, `parcelId`, `propertyId`, `transactionValueAed`, `procedureAreaSqm`, `actualAreaSqm`, `pricePerSqmAed`, `nearestMetro`, `nearestMall`, `nearestLandmark`, `totalSellers`, `totalBuyers`, `source`, `scrapedAt`.
 
-Cost: `transaction` $0.001 ($1 per 1,000).
+Cost: `transaction` $0.002 ($2 per 1,000) since 2026-11-29.
 
 ### 3.7 UK Gazette Insolvency Notices - `data_daemon/uk-gazette-insolvency-notices` (`4We8IBpLtJp6OkQd8`)
 
@@ -232,9 +341,10 @@ Input (verified: `{"noticeTypes":["2450"],"maxItems":3,"includeLinkedData":true}
 | `noticeTypes` string[] | Gazette codes: `2450` petitions to wind up, `2451` partnership winding-up petitions, `2452` winding-up orders, `2441` resolutions for winding up, `2432`/`2443` appointment of liquidators, `2410` administration appointments, `2442` meetings of creditors, `2433` notices to creditors; omit for all types in the service |
 | `categoryCode` string | e.g. `G205000000` corporate insolvency, `G206000000` personal insolvency |
 | `text` string | free text: company name, practitioner, town |
-| `startPublishDate` / `endPublishDate` `YYYY-MM-DD` | publication window |
+| `startPublishDate` / `endPublishDate` `YYYY-MM-DD` | publication window; or `publishedWithinDays` int |
 | `includeLinkedData` bool (default true) | adds the structured record (company number, addresses, court case, practitioners); +$0.003 per notice |
 | `maxItems` int (default 40) | cost cap |
+| `onlyNewSinceLastRun` bool, `stateName` string | daily feed: each notice delivered once |
 
 Output, one record per notice: `noticeId`, `url`, `title`, `category`, `categories`, `noticeCode`, `noticeTypes`, `published`, `updated`, `publisher`, `status`, `summary`, `contentHtml`, `source`, `scrapedAt`; with `includeLinkedData`: `companyName`, `companyNumber`, `companyTypes`, `registeredOffice`, `principalTradingAddress`, `subjectType`, `dateOfHearing`, `dateOfPetitionPresentation`, `dateToRequestAppearance`, `practitioners` [{`name`, `type`, `firm`, `email`, `telephone`, `address`}], and the full `linkedData` object (petitioner under `linkedData.petitioner`, court and case under `linkedData.hasCourtCase.hasCourt.courtName` / `linkedData.hasCourtCase.caseCode`).
 
@@ -392,9 +502,44 @@ Output: `id`, `url`, `title`, `company` (id/name/url/website/logo/description/co
 
 Price: job/start FREE and BRONZE $0.0008/$0.001; SILVER $0.00068/$0.00085; GOLD+ $0.00056/$0.0007. Full description/company included. Repeated IDs skipped without a job charge; an empty repeat still incurs the start fee.
 
+### 3.13 Every other actor: a minimal input
+
+Field names checked against each actor's deployed input schema on 2026-11-29; values come from the schema's defaults and examples. Not run for this page: read the live schema (`/builds/default`) for the full field list and the actor page for the output fields. Prices: section 1.1.
+
+| Actor | Actor id | Minimal input |
+|---|---|---|
+| `data_daemon/naukri-jobs-scraper` | `DOYOSKHQvhLynNBd7` | `{"queries":["data analyst"],"maxJobsPerQuery":20}` |
+| `data_daemon/shine-jobs-scraper` | `q1hOetk2h2sebleR2` | `{"searchTerms":["python"],"maxJobsPerSearch":20}` |
+| `data_daemon/cutshort-jobs-scraper` | `3UpZjg2ohiuXiVqsk` | `{"categories":["Python"],"maxResults":20}` |
+| `data_daemon/apna-jobs-scraper` | `B2p841zTWw3MlLWxy` | `{"searchTerms":["telecaller"],"maxJobsPerSearch":20}` |
+| `data_daemon/workindia-jobs-scraper` | `xwVW54YeKxvNMEmaW` | `{"cities":["Mumbai"],"maxResults":20}` |
+| `data_daemon/unstop-scraper` | `g822pXuHqVz1LRaxK` | `{"opportunityTypes":["jobs","internships"],"maxResultsPerSearch":20}` |
+| `data_daemon/india-jobs-feed` | `4i5PwMsrMLQ4GCFxH` | `{"keywords":["data analyst"],"postedWithinDays":7,"maxJobsPerBoard":10}` |
+| `data_daemon/india-jobs-mcp` | `0mCza1qIWqj6fu3uj` | `{"tool":"search_jobs","board":"hirist","keywords":"python developer","max":10}` |
+| `data_daemon/career-site-jobs-scraper` | `3HfhejYK8brznYLcG` | `{"careerSiteUrls":["https://boards.greenhouse.io/airbnb"],"maxJobsPerSite":20}` |
+| `data_daemon/jobgether-jobs-scraper` | `oQDt3G0SuaslWyJec` | `{"keywords":["python"],"maxResults":20}` |
+| `data_daemon/gupy-jobs-scraper` | `nUNyemqHBGy9ZfzAt` | `{"searchTerms":["analista de dados"],"maxResultsPerSearch":20}` |
+| `data_daemon/onlinejobs-ph-scraper` | `aB8dgZ90P3f9LQtO4` | `{"keywords":["virtual assistant"],"maxResults":20}` |
+| `data_daemon/nse-corporate-announcements` | `eSClXUsJuOu5RdzmW` | `{"reports":["announcements"],"daysBack":2,"maxItems":50}` |
+| `data_daemon/bse-corporate-announcements` | `86mVYH25XQi6IcJn7` | `{"reports":["announcements"],"daysBack":2,"maxItems":50}` |
+| `data_daemon/hkex-news-filings` | `qtn4fSQcCZUvhUjW3` | `{"reports":["announcements"],"daysBack":1,"maxItems":50}` |
+| `data_daemon/india-company-data` | `z0EYyFoqRpeqe0qMa` | `{"cins":["L22210MH1995PLC084781"]}` |
+| `data_daemon/india-new-company-registrations` | `Z4okzsYXSCsoUfUXg` | `{"recentDates":1,"maxResults":25}` |
+| `data_daemon/company-domain-finder` | `roygup1whhOGJLYtw` | `{"companyNames":["Stripe","Siemens"]}` |
+| `data_daemon/importyeti-scraper` | `BtLGgUkBwf8NFc4Cl` | `{"companies":["walmart"],"output":"shipments","maxResults":50}` |
+| `data_daemon/saudi-etimad-tenders` | `exAkYmXl5W8aoBart` | `{"publishedWithin":"7d","maxItems":50}` |
+| `data_daemon/dubai-rent-contracts` | `sWQ0zNlAEiVGQhnkG` | `{"daysBack":7,"usage":"residential","maxItems":100}` |
+| `data_daemon/dubai-real-estate-projects` | `hWi68uNKaalGylgiP` | `{"dataset":"projects","status":"active","maxItems":50}` |
+| `data_daemon/abu-dhabi-property-transactions` | `kekPVFHgEf84zp1O2` | `{"daysBack":30,"maxItems":100}` |
+| `data_daemon/magicbricks-property-scraper` | `hR1IF1Ih1Z2XgF1Zh` | `{"cities":["Mumbai"],"transactionType":"sale","maxResults":20}` |
+| `data_daemon/zap-imoveis-vivareal-scraper` | `RBeudBKQMko3wcD0p` | `{"locations":["São Paulo, SP"],"business":"sale","maxResults":20}` |
+| `data_daemon/podcast-transcript-api` | `UsQxoKWkJ1eolxgIU` | `{"podcasts":["https://podcasts.apple.com/us/podcast/up-first-from-npr/id1222114325"],"episodesPerPodcast":1}` |
+| `data_daemon/chatgpt-product-feed-generator` | `6cuh8ouL5WfAtpXi1` | `{"merchantFeedUrls":["https://datadmon.github.io/data/samples/google-merchant-sample-feed.xml"],"maxItems":20}` |
+| `data_daemon/python-code-runner` | `EokV1Lm140iPjW5Er` | `{"rows":[{"category":"a","price":2,"qty":3},{"category":"b","price":5,"qty":1}],"sql":"SELECT category, sum(price * qty) AS total FROM rows GROUP BY category"}` |
+
 ## 4. Not covered (do not route here)
 
-Naukri, LinkedIn, Indeed, Glassdoor; Workday/Taleo/Greenhouse/Lever career sites; Indian equity price history or F&O; mutual funds; Dubai rental contracts or listings; Companies House filings; Eventbrite, Meetup or any event's attendee list. Startup India / DPIIT directory data: the `data_daemon/startup-india-dpiit-scraper` actor is currently private while its source API is down; do not call it.
+LinkedIn, Indeed, Glassdoor; career-site platforms other than Workday, Greenhouse, Lever, Ashby, SmartRecruiters and Oracle Recruiting Cloud; Indian equity price history, intraday data or F&O; mutual funds; Dubai or Abu Dhabi listings and asking rents; Companies House filings; other event platforms and any event's attendee list; YouTube transcripts; contact details of people. Only the 40 actors listed in Apify Store under `data_daemon` are public; do not call any other `data_daemon/*` name (for example the Startup India / DPIIT directory actor, which is private).
 
 ## 5. Examples in this repository
 
