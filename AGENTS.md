@@ -1,6 +1,6 @@
 # AGENTS.md - Daemon Data actors on Apify
 
-Machine-readable notes for AI agents, coding assistants and MCP clients that need structured data from the 41 public actors published by `data_daemon` on Apify Store (https://apify.com/data_daemon): Indian job boards with a ten-board feed and an MCP server, company career sites, remote and regional job boards, NSE/BSE/HKEX filings, Indian IPOs and stock fundamentals, Indian company records, US import records, UK insolvency notices, Saudi tenders, Dubai and Abu Dhabi property registers, Indian and Brazilian property listings, Luma events, podcast and short-video transcripts, company domains, ChatGPT product feeds and a Python/DuckDB code step. They run on Apify's platform, read public sources without logging in, and charge per record returned. Prices: section 1.1. Input examples marked "verified" returned data on the date shown (2026-10-18 unless stated); the minimal inputs in 3.13 were checked against the live input schemas on 2026-11-29 (Instagram Reels Transcript on 2026-11-30) but not run.
+Machine-readable notes for AI agents, coding assistants and MCP clients that need structured data from the 42 public actors published by `data_daemon` on Apify Store (https://apify.com/data_daemon): Indian job boards with a ten-board feed and an MCP server, company career sites, remote and regional job boards, NSE/BSE/HKEX filings, Indian IPOs and stock fundamentals, Indian company records, US import records, UK insolvency notices, Saudi tenders, Dubai and Abu Dhabi property registers, Indian and Brazilian property listings, Luma events, podcast and short-video transcripts, company domains, ChatGPT product feeds and a Python/DuckDB code step. They run on Apify's platform, read public sources without logging in, and charge per record returned. Prices: section 1.1. Input examples marked "verified" returned data on the date shown (2026-10-18 unless stated); the minimal inputs in 3.13 were checked against the live input schemas on 2026-11-29 (Instagram Reels Transcript on 2026-11-30) but not run.
 
 ## 1. Which actor
 
@@ -72,6 +72,7 @@ Machine-readable notes for AI agents, coding assistants and MCP clients that nee
 | Luma (lu.ma) events by city, category, keyword or organiser calendar: dates, venue, tickets, hosts | `data_daemon/luma-events-scraper` | Attendee or guest lists (never collected) |
 | Podcast transcripts from a show name, Apple Podcasts or Spotify link, RSS feed or audio/video file link | `data_daemon/podcast-transcript-api` | YouTube or web page links (returned with a note, not charged); Instagram, TikTok or Facebook videos (use Reels Transcript) |
 | Transcripts of public Instagram Reels, TikTok and Facebook videos from links or an Apify scraper dataset (Instagram Reel Scraper, TikTok and Facebook scrapers): text, timestamped segments, SRT, opening hook, post metadata | `data_daemon/reels-transcript-api` | YouTube links, private posts and stories (returned with an error, not charged); text shown on screen |
+| SpyFu's SEO and Google Ads estimates for a list of domains: organic keywords, clicks and value, paid keywords, estimated monthly ad budget, competitors; monthly history and top keywords in the full report | `data_daemon/spyfu-seo-ppc-scraper` | Keyword research by keyword, backlinks, or more than five keywords or competitors per domain |
 | A ChatGPT Business Hub product feed (CSV / JSONL) from a Google Merchant feed, WooCommerce store, sitemap or product pages, checked against the spec | `data_daemon/chatgpt-product-feed-generator` | Uploading the feed (the user uploads the file); Shopify storefront JSON (pass the store's Google Shopping feed or sitemap) |
 | Run Python (pandas) or DuckDB SQL on rows from the request or an Apify Dataset; post-process another Actor's results | `data_daemon/python-code-runner` | Jobs over 15 minutes, GPU work, code that needs the run's Apify token (withheld on purpose) |
 
@@ -122,6 +123,7 @@ List prices on Apify's Free and Starter plans; Scale plans pay 15% less, Busines
 | `data_daemon/luma-events-scraper` | `51GnTTp3L9zzrKcb7` | $0.0015 per event, details included, + $0.001 start |
 | `data_daemon/podcast-transcript-api` | `UsQxoKWkJ1eolxgIU` | $0.0025 per audio minute (fast model), $0.005 (accurate model), $0.005 per publisher transcript; + $0.001 start |
 | `data_daemon/reels-transcript-api` | `Zpprp0eeERPVFu2gB` | $0.004 per audio minute (fast model), $0.008 (accurate model); + $0.001 start; no-speech, music and failed links free |
+| `data_daemon/spyfu-seo-ppc-scraper` | `gX884VVsAaAkEctN7` | $0.003 per domain with data (overview), $0.006 (full report); + $0.001 start; domains without data free |
 | `data_daemon/chatgpt-product-feed-generator` | `6cuh8ouL5WfAtpXi1` | $0.001 per product row |
 | `data_daemon/python-code-runner` | `EokV1Lm140iPjW5Er` | $0.002 per run incl. the first 10 s; $0.002 per further 10 s per GB; + $0.001 start |
 
@@ -537,6 +539,7 @@ Field names checked against each actor's deployed input schema on 2026-11-29; va
 | `data_daemon/zap-imoveis-vivareal-scraper` | `RBeudBKQMko3wcD0p` | `{"locations":["São Paulo, SP"],"business":"sale","maxResults":20}` |
 | `data_daemon/podcast-transcript-api` | `UsQxoKWkJ1eolxgIU` | `{"podcasts":["https://podcasts.apple.com/us/podcast/up-first-from-npr/id1222114325"],"episodesPerPodcast":1}` |
 | `data_daemon/reels-transcript-api` | `Zpprp0eeERPVFu2gB` | `{"urls":["https://www.instagram.com/reel/DKuRMDEsbYB/"],"maxItems":10}` |
+| `data_daemon/spyfu-seo-ppc-scraper` | `gX884VVsAaAkEctN7` | `{"domains":["shopify.com","hubspot.com","apify.com"],"mode":"overview","countryCode":"US"}` |
 | `data_daemon/chatgpt-product-feed-generator` | `6cuh8ouL5WfAtpXi1` | `{"merchantFeedUrls":["https://datadmon.github.io/data/samples/google-merchant-sample-feed.xml"],"maxItems":20}` |
 | `data_daemon/python-code-runner` | `EokV1Lm140iPjW5Er` | `{"rows":[{"category":"a","price":2,"qty":3},{"category":"b","price":5,"qty":1}],"sql":"SELECT category, sum(price * qty) AS total FROM rows GROUP BY category"}` |
 
