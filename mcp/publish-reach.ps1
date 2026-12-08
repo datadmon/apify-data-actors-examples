@@ -10,7 +10,10 @@ if (-not $Publisher) {
     else { $Publisher = (Get-Command mcp-publisher -ErrorAction Stop).Source }
 }
 $targets = @('india-jobs-mcp','india-jobs-feed','naukri-jobs-scraper',
-             'iimjobs-jobs-scraper','india-ipo-tracker','uk-gazette-insolvency-notices')
+             'iimjobs-jobs-scraper','india-ipo-tracker','uk-gazette-insolvency-notices',
+             'abu-dhabi-property-transactions','dubai-property-transactions','dubai-rent-contracts',
+             'hirist-jobs-scraper','nse-corporate-announcements','onlinejobs-ph-scraper',
+             'oracle-hcm-jobs-scraper','spyfu-seo-ppc-scraper')
 $venvPython = Join-Path $PSScriptRoot '../../tmp/reach-r1r2-venv/Scripts/python.exe'
 $Python = if (Test-Path -LiteralPath $venvPython) { (Resolve-Path -LiteralPath $venvPython).Path } else { (Get-Command python).Source }
 & $Python (Join-Path $PSScriptRoot 'validate_manifests.py')

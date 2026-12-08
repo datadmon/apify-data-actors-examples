@@ -16,7 +16,7 @@ Disclosure: the author of this skill publishes the Actors it routes to (`data_da
 
 Full catalog with input and output fields: [`AGENTS.md`](../../AGENTS.md) in this repository (also at https://github.com/datadmon/apify-data-actors-examples/blob/main/AGENTS.md).
 
-**Prices** below were read from each Actor's live pricing on 2026-11-29 (Instagram Reels Transcript on 2026-11-30). They are the list prices on Apify's Free and Starter plans; Scale plans pay 15% less and Business plans and above 30% less. Where a change is already scheduled, the new price and its date follow the arrow. "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. The Actor's Store page always shows the price for the user's plan. Rows that filters, only-new mode or skip lists leave out are not charged.
+**Prices** below were read from each Actor's live pricing on 2026-12-08. They are the list prices on Apify's Free and Starter plans; Scale plans pay 15% less and Business plans and above 30% less. "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. The Actor's Store page always shows the price for the user's plan. Rows that filters, only-new mode or skip lists leave out are not charged.
 
 ## Which Actor
 
@@ -25,8 +25,8 @@ Full catalog with input and output fields: [`AGENTS.md`](../../AGENTS.md) in thi
 | The user wants | Actor | Price | Not for |
 |---|---|---|---|
 | Naukri.com jobs: salary in LPA, experience, skills, applicants, views, AmbitionBox rating; whole-board daily export | `data_daemon/naukri-jobs-scraper` | $0.0008 per job, details included, + $0.001 start | Recruiter names or contact details (not collected) |
-| Management, MBA, finance, consulting, CA/CFA, sales and HR roles (IIMJobs) | `data_daemon/iimjobs-jobs-scraper` | $0.002 per job, description included, + $0.001 start → $0.005 per job from 2026-12-03 | Tech roles (use Hirist) |
-| Software, data, DevOps and product-tech roles (Hirist.tech) | `data_daemon/hirist-jobs-scraper` | $0.002 per job, description included, + $0.001 start → $0.005 per job from 2026-12-03 | Non-tech roles (use IIMJobs) |
+| Management, MBA, finance, consulting, CA/CFA, sales and HR roles (IIMJobs) | `data_daemon/iimjobs-jobs-scraper` | $0.005 per job, description included, + $0.001 start (since 2026-12-03) | Tech roles (use Hirist) |
+| Software, data, DevOps and product-tech roles (Hirist.tech) | `data_daemon/hirist-jobs-scraper` | $0.005 per job, description included, + $0.001 start (since 2026-12-03) | Non-tech roles (use IIMJobs) |
 | foundit.in (Monster India) jobs in every function: freshers, sales, BPO, nursing, accounting; applicant and view counts | `data_daemon/foundit-jobs-scraper` | $0.0008 per job, description included, + $0.001 start | Senior management and MBA roles (IIMJobs goes deeper) |
 | Tech jobs at Indian product companies and startups with company headcount and size band (Instahyre) | `data_daemon/instahyre-jobs-scraper` | $0.0008 per job, description included, + $0.001 start | Salary or applicant counts (the site does not publish them) |
 | Shine.com jobs by keyword and city with salary range, skills, industry | `data_daemon/shine-jobs-scraper` | $0.0008 per job, description included, + $0.001 start | A newest-first whole-board export (an empty search is not sorted by date); recruiter contact fields |
@@ -42,20 +42,20 @@ Full catalog with input and output fields: [`AGENTS.md`](../../AGENTS.md) in thi
 | The user wants | Actor | Price | Not for |
 |---|---|---|---|
 | Jobs from company career sites on Workday, Greenhouse, Lever, Ashby and SmartRecruiters in one schema; cross-company search over a built-in list of about 10,600 employers | `data_daemon/career-site-jobs-scraper` | $0.001 per job, description included, + $0.001 start | Oracle Recruiting Cloud sites (use the Oracle Actor); employers not on the list unless their URL is given |
-| Every open job on one employer's Oracle Recruiting Cloud / Fusion HCM site (`*.oraclecloud.com/hcmUI/CandidateExperience/...`) | `data_daemon/oracle-hcm-jobs-scraper` | $0.002 per job, details included, + $0.001 start → $0.005 per job from 2026-12-03 | Workday, Greenhouse, Lever, Ashby, SmartRecruiters (use Career Site Jobs API) |
+| Every open job on one employer's Oracle Recruiting Cloud / Fusion HCM site (`*.oraclecloud.com/hcmUI/CandidateExperience/...`) | `data_daemon/oracle-hcm-jobs-scraper` | $0.005 per job, details included, + $0.001 start (since 2026-12-03) | Workday, Greenhouse, Lever, Ashby, SmartRecruiters (use Career Site Jobs API) |
 | Remote jobs on Jobgether with the countries a job is open to, salary when shown, apply link | `data_daemon/jobgether-jobs-scraper` | $0.0008 per job + $0.001 start | Hybrid or on-site jobs; recruiter contact details |
 | Welcome to the Jungle public jobs (France-focused board, including postings abroad) | `data_daemon/welcome-to-the-jungle-jobs-scraper` | $0.0008 per job, description included, + $0.001 start | The separate Otta/US/UK matching inventory; salary benchmarks (employer-entered units vary) |
 | Get on Board LATAM tech jobs with monthly USD salary and country eligibility | `data_daemon/getonbrd-jobs-scraper` | $0.0008 per job, description included, + $0.001 start | Candidate profiles; annual or local-currency salary |
 | Brazilian jobs (vagas) on the Gupy portal by keyword, state and city | `data_daemon/gupy-jobs-scraper` | $0.0008 per job, description included, + $0.001 start | Salaries (the portal does not show them) |
-| OnlineJobs.ph remote and virtual-assistant jobs with wage parsed to min/max/currency/period | `data_daemon/onlinejobs-ph-scraper` | $0.0008 per job + $0.001 start → $0.002 per job from 2026-12-07 | Employer contact details (not on public pages) |
+| OnlineJobs.ph remote and virtual-assistant jobs with wage parsed to min/max/currency/period | `data_daemon/onlinejobs-ph-scraper` | $0.002 per job + $0.001 start (since 2026-12-07) | Employer contact details (not on public pages) |
 
 ### Markets and listed companies
 
 | The user wants | Actor | Price | Not for |
 |---|---|---|---|
-| NSE filings: announcements, corporate actions, board meetings, bulk/block deals, credit ratings, shareholding, insider trading, takeover disclosures, quarterly results as numbers | `data_daemon/nse-corporate-announcements` | $0.003 per row → $0.005 from 2026-12-07 | Prices or a push stream (it is a polled feed); BSE-only filings |
+| NSE filings: announcements, corporate actions, board meetings, bulk/block deals, credit ratings, shareholding, insider trading, takeover disclosures, quarterly results as numbers | `data_daemon/nse-corporate-announcements` | $0.005 per row (since 2026-12-07) | Prices or a push stream (it is a polled feed); BSE-only filings |
 | BSE filings: announcements, corporate actions, board meetings, results calendar, bulk/block deals | `data_daemon/bse-corporate-announcements` | $0.003 per row | Credit ratings, shareholding or insider trading (the NSE Actor has them) |
-| Indian IPOs: live GMP and GMP history, QIB/NII/retail subscription, calendar, listing gains, mainboard and SME | `data_daemon/india-ipo-tracker` | $0.003 per report row → $0.005 from 2026-12-07; $0.015 per IPO detail page | Non-Indian IPOs; secondary-market prices (use Tickertape) |
+| Indian IPOs: live GMP and GMP history, QIB/NII/retail subscription, calendar, listing gains, mainboard and SME | `data_daemon/india-ipo-tracker` | $0.005 per report row (since 2026-12-07); $0.015 per IPO detail page | Non-Indian IPOs; secondary-market prices (use Tickertape) |
 | NSE/BSE index constituents, a ratio screener, full fundamentals profiles (Tickertape) | `data_daemon/tickertape-stocks-scraper` | $0.002 per index or screener row; $0.02 per full profile (`fullProfile`) | Intraday tick data, derivatives, mutual fund NAVs |
 | HKEX announcements, director and substantial-shareholder dealings, CCASS shareholding by participant | `data_daemon/hkex-news-filings` | $0.003 per announcement or dealing row; $0.001 per CCASS row | Prices and turnover; document text; CCASS history older than 12 months |
 
@@ -75,7 +75,7 @@ Full catalog with input and output fields: [`AGENTS.md`](../../AGENTS.md) in thi
 | The user wants | Actor | Price | Not for |
 |---|---|---|---|
 | Dubai registered sales (incl. off-plan), mortgages and gifts from the DLD register, AED value, price per sqm | `data_daemon/dubai-property-transactions` | $0.002 per transaction (since 2026-11-29) | Listings or asking prices; rent contracts; other emirates |
-| Dubai registered rent contracts (Ejari): annual rent, rent per sqm, new vs renewed | `data_daemon/dubai-rent-contracts` | $0.001 per row → $0.002 from 2026-12-07 | Tenant or landlord names; asking rents |
+| Dubai registered rent contracts (Ejari): annual rent, rent per sqm, new vs renewed | `data_daemon/dubai-rent-contracts` | $0.002 per row (since 2026-12-07) | Tenant or landlord names; asking rents |
 | Dubai development projects (DLD register): developer, status, value, escrow, % completed; registered developers | `data_daemon/dubai-real-estate-projects` | $0.005 per record | Unit-level sales (use the DLD transactions Actor); projects outside the current-year register |
 | Abu Dhabi property sales from ADREC market data since 2019 | `data_daemon/abu-dhabi-property-transactions` | $0.002 per sale (since 2026-11-29) | Mortgages, gifts, leases or rents; buyer or seller names |
 | Indian property listings on Magicbricks: price, price per sq ft, BHK, locality, project | `data_daemon/magicbricks-property-scraper` | $0.001 per listing + $0.001 start | Owner or agent phone numbers; registered sale prices |

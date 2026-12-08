@@ -19,7 +19,9 @@ even for initialization/tool discovery. An anonymous 401 does not establish a sc
 The namespace `io.github.datadmon/*` requires GitHub device login as `datadmon`. The script validates the three new
 entries (India Jobs MCP, India Jobs Feed, Naukri) and three updated descriptions (IIMJobs, IPO, Gazette), authenticates once,
 publishes immediately, and verifies each exact name/version/endpoint through the Registry API. Existing matching versions
-are skipped. It does not publish every generated draft folder.
+are skipped. It does not publish every generated draft folder. Since 8 December 2026 the target list also holds eight
+entries whose description changed: the new prices of Abu Dhabi, Dubai DLD, Dubai rent contracts, Hirist, NSE,
+OnlineJobs.ph and Oracle, and the SpyFu wording.
 
 From the Daemon Data workspace on Windows:
 

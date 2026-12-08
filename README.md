@@ -114,17 +114,17 @@ Import with *Workflows → Import from file*, then create two credentials: **Hea
 - [`skills/daemon-data-apify-actors/SKILL.md`](skills/daemon-data-apify-actors/SKILL.md): the same catalog as a skill with frontmatter, for Claude Code, Codex and other skill-aware assistants.
 - MCP: add `https://mcp.apify.com?tools=data_daemon/iimjobs-jobs-scraper,data_daemon/india-ipo-tracker` (any list of our actor names) to your MCP client, with header `Authorization: Bearer <APIFY_TOKEN>` or OAuth. Docs: https://docs.apify.com/platform/integrations/mcp
 
-## Pricing (list prices, October 2026)
+## Pricing (list prices, December 2026)
 
 Pay per event; platform compute is included. The actor page shows the price for your Apify plan.
 
 | Actor | Events |
 |---|---|
-| IIMJobs, Hirist | `job` $0.002 + `job-description` $0.002 when `includeDescription` is on (default) → $2 per 1,000 jobs, $4 with full descriptions |
-| Oracle HCM | `job` $0.002 + `job-details` $0.002 when `includeDetails` is on (default) |
-| India IPO Tracker | `report-row` $0.003; `ipo-detail` $0.015 when `includeIpoDetails` is on |
+| IIMJobs, Hirist | `job` $0.005 with the description included → $5 per 1,000 jobs, plus `apify-actor-start` $0.001 per run |
+| Oracle HCM | `job` $0.005 with details included, plus `apify-actor-start` $0.001 per run |
+| India IPO Tracker | `report-row` $0.005; `ipo-detail` $0.015 when `includeIpoDetails` is on |
 | Tickertape | `quote-row` $0.002 (index constituent or screener row); `stock-profile` $0.02 (full profile) |
-| Dubai DLD | `transaction` $0.001 |
+| Dubai DLD | `transaction` $0.002 |
 | UK Gazette | `notice` $0.002 + `notice-details` $0.003 when `includeLinkedData` is on (default) |
 | Foundit | `job` $0.0008 with the description included → $0.80 per 1,000 jobs, plus `apify-actor-start` $0.001 per run |
 | Instahyre | `job` $0.0008 with the description included → $0.80 per 1,000 jobs, plus `apify-actor-start` $0.001 per run |

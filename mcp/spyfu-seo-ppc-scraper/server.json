@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.datadmon/spyfu-seo-ppc-scraper",
-  "description": "SpyFu domain SEO and Google Ads estimates as JSON: keywords, clicks, ad budget, history. $3/1k",
-  "title": "SpyFu Scraper (Apify) - domain SEO and Google Ads estimates in bulk",
+  "description": "SpyFu domain SEO and PPC estimates as JSON: keywords, clicks, ad budget, history. $3/1k",
+  "title": "SpyFu Scraper (Apify) - domain SEO and PPC estimates in bulk",
   "repository": {
     "url": "https://github.com/datadmon/apify-data-actors-examples",
     "source": "github"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://apify.com/data_daemon/spyfu-seo-ppc-scraper",
   "remotes": [
     {

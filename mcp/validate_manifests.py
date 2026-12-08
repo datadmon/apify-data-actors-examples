@@ -1,4 +1,4 @@
-"""Validate the six R1 publication candidates using the Registry's JSON schema."""
+"""Validate the Registry publication targets using the Registry's JSON schema."""
 import json
 from pathlib import Path
 from urllib.request import urlopen
@@ -6,7 +6,10 @@ from urllib.request import urlopen
 import jsonschema
 
 TARGETS = ['india-jobs-mcp', 'india-jobs-feed', 'naukri-jobs-scraper',
-           'iimjobs-jobs-scraper', 'india-ipo-tracker', 'uk-gazette-insolvency-notices']
+           'iimjobs-jobs-scraper', 'india-ipo-tracker', 'uk-gazette-insolvency-notices',
+           'abu-dhabi-property-transactions', 'dubai-property-transactions', 'dubai-rent-contracts',
+           'hirist-jobs-scraper', 'nse-corporate-announcements', 'onlinejobs-ph-scraper',
+           'oracle-hcm-jobs-scraper', 'spyfu-seo-ppc-scraper']
 ROOT = Path(__file__).resolve().parent
 
 

@@ -78,15 +78,15 @@ Machine-readable notes for AI agents, coding assistants and MCP clients that nee
 
 If the request fits none of these, say so instead of picking the nearest actor (see section 4).
 
-### 1.1 Prices (read from each actor's live pricing on 2026-11-29; Instagram Reels Transcript on 2026-11-30)
+### 1.1 Prices (read from each actor's live pricing on 2026-12-08)
 
-List prices on Apify's Free and Starter plans; Scale plans pay 15% less, Business plans and above 30% less. A scheduled change is shown after the arrow with its date. "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. Rows that filters, only-new mode or skip lists leave out are not charged. The actor page shows the price for the user's plan.
+List prices on Apify's Free and Starter plans; Scale plans pay 15% less, Business plans and above 30% less. "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. Rows that filters, only-new mode or skip lists leave out are not charged. The actor page shows the price for the user's plan.
 
 | Actor | Actor id | Price |
 |---|---|---|
 | `data_daemon/naukri-jobs-scraper` | `DOYOSKHQvhLynNBd7` | $0.0008 per job, details included, + $0.001 start |
-| `data_daemon/iimjobs-jobs-scraper` | `fEBnL9mUQr81TGuh4` | $0.002 per job, description included, + $0.001 start → $0.005 per job from 2026-12-03 |
-| `data_daemon/hirist-jobs-scraper` | `z2fAtS4KgvaqkK85b` | $0.002 per job, description included, + $0.001 start → $0.005 per job from 2026-12-03 |
+| `data_daemon/iimjobs-jobs-scraper` | `fEBnL9mUQr81TGuh4` | $0.005 per job, description included, + $0.001 start (since 2026-12-03) |
+| `data_daemon/hirist-jobs-scraper` | `z2fAtS4KgvaqkK85b` | $0.005 per job, description included, + $0.001 start (since 2026-12-03) |
 | `data_daemon/foundit-jobs-scraper` | `UdAJvB5H72gNbfQfM` | $0.0008 per job, description included, + $0.001 start |
 | `data_daemon/instahyre-jobs-scraper` | `GMe0nzJEhMj9PV8Mb` | $0.0008 per job, description included, + $0.001 start |
 | `data_daemon/shine-jobs-scraper` | `q1hOetk2h2sebleR2` | $0.0008 per job, description included, + $0.001 start |
@@ -97,15 +97,15 @@ List prices on Apify's Free and Starter plans; Scale plans pay 15% less, Busines
 | `data_daemon/india-jobs-feed` | `4i5PwMsrMLQ4GCFxH` | No fee of its own (a little platform usage); each board Actor charges its own per-job price |
 | `data_daemon/india-jobs-mcp` | `0mCza1qIWqj6fu3uj` | The server charges nothing; each board's per-job price applies, plus Standby platform usage |
 | `data_daemon/career-site-jobs-scraper` | `3HfhejYK8brznYLcG` | $0.001 per job, description included, + $0.001 start |
-| `data_daemon/oracle-hcm-jobs-scraper` | `ADeJJ5VJCcUqYI87X` | $0.002 per job, details included, + $0.001 start → $0.005 per job from 2026-12-03 |
+| `data_daemon/oracle-hcm-jobs-scraper` | `ADeJJ5VJCcUqYI87X` | $0.005 per job, details included, + $0.001 start (since 2026-12-03) |
 | `data_daemon/jobgether-jobs-scraper` | `oQDt3G0SuaslWyJec` | $0.0008 per job + $0.001 start |
 | `data_daemon/welcome-to-the-jungle-jobs-scraper` | `rJLnujVhP6ucdnrof` | $0.0008 per job, description included, + $0.001 start |
 | `data_daemon/getonbrd-jobs-scraper` | `S9jm2Eykh93efOMpg` | $0.0008 per job, description included, + $0.001 start |
 | `data_daemon/gupy-jobs-scraper` | `nUNyemqHBGy9ZfzAt` | $0.0008 per job, description included, + $0.001 start |
-| `data_daemon/onlinejobs-ph-scraper` | `aB8dgZ90P3f9LQtO4` | $0.0008 per job + $0.001 start → $0.002 per job from 2026-12-07 |
-| `data_daemon/nse-corporate-announcements` | `eSClXUsJuOu5RdzmW` | $0.003 per row → $0.005 from 2026-12-07 |
+| `data_daemon/onlinejobs-ph-scraper` | `aB8dgZ90P3f9LQtO4` | $0.002 per job + $0.001 start (since 2026-12-07) |
+| `data_daemon/nse-corporate-announcements` | `eSClXUsJuOu5RdzmW` | $0.005 per row (since 2026-12-07) |
 | `data_daemon/bse-corporate-announcements` | `86mVYH25XQi6IcJn7` | $0.003 per row |
-| `data_daemon/india-ipo-tracker` | `Q8tYzzX5YLgPLbQu4` | $0.003 per report row → $0.005 from 2026-12-07; $0.015 per IPO detail page |
+| `data_daemon/india-ipo-tracker` | `Q8tYzzX5YLgPLbQu4` | $0.005 per report row (since 2026-12-07); $0.015 per IPO detail page |
 | `data_daemon/tickertape-stocks-scraper` | `LjrpONBpsSkqWrHs5` | $0.002 per index or screener row; $0.02 per full profile (`fullProfile`) |
 | `data_daemon/hkex-news-filings` | `qtn4fSQcCZUvhUjW3` | $0.003 per announcement or dealing row; $0.001 per CCASS row |
 | `data_daemon/india-company-data` | `z0EYyFoqRpeqe0qMa` | $0.003 per company + $0.001 start; not-found free |
@@ -115,7 +115,7 @@ List prices on Apify's Free and Starter plans; Scale plans pay 15% less, Busines
 | `data_daemon/uk-gazette-insolvency-notices` | `4We8IBpLtJp6OkQd8` | $0.002 per notice + $0.003 per structured record (`includeLinkedData`) |
 | `data_daemon/saudi-etimad-tenders` | `exAkYmXl5W8aoBart` | $0.003 per tender + $0.007 per detail page (`includeDetails`) |
 | `data_daemon/dubai-property-transactions` | `fSoMCyHMdU0YHp4kk` | $0.002 per transaction (since 2026-11-29) |
-| `data_daemon/dubai-rent-contracts` | `sWQ0zNlAEiVGQhnkG` | $0.001 per row → $0.002 from 2026-12-07 |
+| `data_daemon/dubai-rent-contracts` | `sWQ0zNlAEiVGQhnkG` | $0.002 per row (since 2026-12-07) |
 | `data_daemon/dubai-real-estate-projects` | `hWi68uNKaalGylgiP` | $0.005 per record |
 | `data_daemon/abu-dhabi-property-transactions` | `kekPVFHgEf84zp1O2` | $0.002 per sale (since 2026-11-29) |
 | `data_daemon/magicbricks-property-scraper` | `hR1IF1Ih1Z2XgF1Zh` | $0.001 per listing + $0.001 start |
@@ -127,7 +127,7 @@ List prices on Apify's Free and Starter plans; Scale plans pay 15% less, Busines
 | `data_daemon/chatgpt-product-feed-generator` | `6cuh8ouL5WfAtpXi1` | $0.001 per product row |
 | `data_daemon/python-code-runner` | `EokV1Lm140iPjW5Er` | $0.002 per run incl. the first 10 s; $0.002 per further 10 s per GB; + $0.001 start |
 
-Price changes already submitted: IIMJobs, Hirist and Oracle $0.002 → $0.005 per job from 2026-12-03; India IPO Tracker report row $0.003 → $0.005, NSE filing row $0.003 → $0.005, Dubai rent contract $0.001 → $0.002 and OnlineJobs.ph $0.0008 → $0.002 per job from 2026-12-07 (00:00 UTC). Dubai DLD transactions and Abu Dhabi sales have been $0.002 per row since 2026-11-29.
+Dubai DLD transactions and Abu Dhabi sales have been $0.002 per row since 2026-11-29.
 
 ## 2. How to call any of them
 
@@ -193,7 +193,7 @@ Input (verified: `{"queries":["product manager"],"postedWithinDays":7,"maxJobsPe
 
 Output, one record per job: `id`, `site`, `url`, `title`, `designation`, `company` {`name`, `domain`, `logo`, `confidential`, `ambitionBoxRating`, `ambitionBoxReviews`, `ambitionBoxUrl`, `about`}, `recruiter` {`designation`; `name` only where the board shows it publicly, otherwise masked}, `experienceMinYears`, `experienceMaxYears`, `salaryMinLpa`, `salaryMaxLpa`, `salaryHidden`, `locations` [], `remote`, `skills` [], `mandatorySkills` [], `applicants`, `postedAt` (ISO), `description`, `descriptionHtml` (with `includeDescription`), `query`, `scrapedAt`.
 
-Cost: `job` $0.002 with the description included ($2 per 1,000 jobs) plus one `apify-actor-start` event of $0.001 per run; $0.005 per job from 2026-12-03.
+Cost: `job` $0.005 with the description included ($5 per 1,000 jobs) plus one `apify-actor-start` event of $0.001 per run.
 
 ### 3.2 Hirist.tech Jobs Scraper - `data_daemon/hirist-jobs-scraper` (`z2fAtS4KgvaqkK85b`)
 
@@ -207,7 +207,7 @@ Input (verified: `{"queries":["python developer"],"postedWithinDays":7,"maxJobsP
 { "queries": ["data engineer", "python developer"], "locations": ["Bangalore", "Remote"], "postedWithinDays": 1, "includeDescription": false, "maxJobsPerQuery": 200 }
 ```
 
-Output and cost: as 3.1 (`job` $0.002 with the description, + $0.001 per run; $0.005 per job from 2026-12-03).
+Output and cost: as 3.1 (`job` $0.005 with the description, + $0.001 per run).
 
 ### 3.3 Oracle HCM / Recruiting Cloud Jobs Scraper - `data_daemon/oracle-hcm-jobs-scraper` (`ADeJJ5VJCcUqYI87X`)
 
@@ -243,7 +243,7 @@ Input (verified: Oracle CX_45001 with `"keyword":"engineer","maxJobsPerSite":3` 
 
 Output, one record per requisition: `id`, `title`, `url`, `applyUrl`, `tenantHost`, `careerSite` {`origin`, `siteNumber`, `name`}, `postedDate`, `externalPostedStartDate`, `language`, `primaryLocation`, `country`, `locations` [], `remote`, `workplaceType`, `jobFunction`, `category`, `hotJob`, `trending`, `shortDescription`, and with `includeDetails`: `description`, `descriptionHtml`, `qualifications`, `responsibilities`, `corporateDescription`, `skills` [], `flexFields` {employer-defined, e.g. `Role`, `Job Type`}; plus `scrapedAt`. The employer name is `careerSite.name`.
 
-Cost: `job` $0.002 with details included, plus one `apify-actor-start` event of $0.001 per run; $0.005 per job from 2026-12-03. Workday, Greenhouse, Lever, Ashby and SmartRecruiters sites: use `data_daemon/career-site-jobs-scraper`.
+Cost: `job` $0.005 with details included, plus one `apify-actor-start` event of $0.001 per run. Workday, Greenhouse, Lever, Ashby and SmartRecruiters sites: use `data_daemon/career-site-jobs-scraper`.
 
 ### 3.4 India IPO Tracker - `data_daemon/india-ipo-tracker` (`Q8tYzzX5YLgPLbQu4`)
 
@@ -268,7 +268,7 @@ Input (verified: `{"reports":["gmp"],"maxItems":5}` → 5 rows):
 
 Output, one record per report row with `reportType` set: common `ipoName`, `slug`, `url`, `category` (Mainboard/SME), `status`, `openDate`, `closeDate`, `listingDate`, `issuePrice`, `issueSizeCr`, `lotSize`, `scrapedAt`; `gmp` rows add `gmp`, `gmpPercent`, `gmpText`, `rating`, `subscriptionText`, `priceToEarnings`, `allotmentDate`, `anchorInvestors`, `updatedOn`; `subscription` rows add `qibX`, `niiX`, `sNiiX`, `bNiiX`, `retailX`, `totalX`, `applications`, `subscriptionAsOn`. Every row also carries `fields` (all source columns, cleaned) and `meta` (hidden machine columns such as ISIN/symbol).
 
-Cost: `report-row` $0.003 ($0.005 from 2026-12-07); `ipo-detail` $0.015.
+Cost: `report-row` $0.005; `ipo-detail` $0.015.
 
 ### 3.5 Tickertape India Stocks Scraper - `data_daemon/tickertape-stocks-scraper` (`LjrpONBpsSkqWrHs5`)
 
