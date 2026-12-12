@@ -1,36 +1,33 @@
-# Only new jobs, every morning (IIMJobs / Hirist / Foundit / Instahyre)
+# Only new jobs, every morning
 
-A daily feed that returns each job once. Works with [IIMJobs Jobs Scraper](https://apify.com/data_daemon/iimjobs-jobs-scraper) (`fEBnL9mUQr81TGuh4`), [Hirist.tech Jobs Scraper](https://apify.com/data_daemon/hirist-jobs-scraper) (`z2fAtS4KgvaqkK85b`) [Foundit Jobs Scraper](https://apify.com/data_daemon/foundit-jobs-scraper) (`UdAJvB5H72gNbfQfM`) and [Instahyre Jobs Scraper](https://apify.com/data_daemon/instahyre-jobs-scraper) (`GMe0nzJEhMj9PV8Mb`). IIMJobs and Hirist share one input and output schema; Foundit and Instahyre use the same `queries` / `postedWithinDays` / `onlyNewSinceLastRun` / `skipJobIds` input fields and the same `id`, `title`, `company.name`, `locations`, `postedAt` and `url` output fields that this script prints.
+Use Python 3.9+ or Node.js 18.3+ to read [IIMJobs](https://apify.com/data_daemon/iimjobs-jobs-scraper), [Hirist](https://apify.com/data_daemon/hirist-jobs-scraper), [Foundit](https://apify.com/data_daemon/foundit-jobs-scraper) or [Instahyre](https://apify.com/data_daemon/instahyre-jobs-scraper). No packages are required. Set `APIFY_TOKEN` in your environment or secret manager first. Each command starts a paid run.
+
+## Get yesterday’s jobs as well as today’s
+
+**IIMJobs and Hirist count calendar days in India.** A run at 08:00 with `--days 1` only sees today since midnight. The following morning it misses yesterday’s postings after 08:00. Use an overlapping window for a daily feed.
 
 ```bash
-export APIFY_TOKEN=...                                   # https://console.apify.com/settings/integrations
-python only_new_jobs.py iimjobs "product manager"        # or: node only_new_jobs.mjs hirist "data engineer" | python only_new_jobs.py foundit "sales manager" | python only_new_jobs.py instahyre "python"
+python only_new_jobs.py --days 3 --max-usd 1.01 iimjobs "product manager"
+node only_new_jobs.mjs --days 3 --max-usd 1.01 hirist "data engineer" "python developer"
 ```
 
-Each run calls `POST /v2/acts/{actor}/run-sync-get-dataset-items` with `postedWithinDays: 1`, then prints only jobs it has not printed before. State lives in `.state/<site>-seen.json` next to the script.
+- `--days 3` covers today and the previous two calendar days. A Monday run that follows a Friday run needs at least four days to include Friday afternoon. A wider window can cost more on the first run and can pick up previously missed jobs.
+- `--max-usd 1.01` sets the [maximum total charge for this run](https://docs.apify.com/api/v2/actor-run-sync-get-dataset-items-post). Repeating the command starts a separate run with its own limit. Accounts can have different rates.
+- Existing commands without options still request one day and set no extra cost limit. Keywords have a limit of 200 jobs each. For a whole-board sample on IIMJobs or Hirist, use a quoted asterisk, e.g. `python only_new_jobs.py --days 3 --max-usd 1.01 iimjobs "*"`. The per-keyword limit does **not** apply to the whole board.
+- Check the run status and `RUN-SUMMARY` in Console for stops and incomplete searches. A cap may leave work unfinished. Fetch the remainder with the same feed and an adequate window after checking the budget. Older jobs can leave the window before they are delivered.
 
-## Every job on the board (IIMJobs and Hirist)
+The imported functions take the same options as `fetch_new_jobs("iimjobs", ["product manager"], posted_within_days=3, max_usd="1.01")` in Python and `fetchNewJobs("hirist", ["python"], { postedWithinDays: 3, maxUsd: "1.01" })` in Node.
 
-Pass `*` as the keyword to follow the whole board instead of one search: `python only_new_jobs.py iimjobs "*"` (or `hirist "*"`). The actor then delivers every listing posted in the window (input field `allJobs: true` does the same). Measured on 26 October 2026: IIMJobs listed 1,199 jobs in the last 7 days (about 170 a day) and Hirist 959 (about 140 a day). The window counts calendar days in India time; the script asks for the last day, and for your own scheduled runs `postedWithinDays: 3` with only-new mode is safer (it covers weekends and late runs, and the overlap is dropped). Foundit and Instahyre search all jobs when `queries` is empty rather than `*`.
+## What happens on the next run
 
-## Three ways the duplicates are removed
+1. The script checks the current Actor input schema. When supported, `onlyNewSinceLastRun` tells the Actor to remember delivered jobs in your Apify account and skip them before charging. Existing search names stay the same. A name uses the board and the first 30 characters of the sorted, joined keywords. Similar searches can share a name.
+2. A local file at `.state/<site>-seen.json` under your **working directory** holds up to 120 days of IDs per board. When `skipJobIds` is available, the script sends those IDs too. This covers overlap across keyword lists and can help when remote history changes. Use one directory per account and keep the file private.
+3. The script filters duplicate IDs again before printing. Filtering after download cannot reverse a charge. If the schema has neither supported form of server-side filtering, the script stops before starting a run.
 
-The script reads the actor's live input schema (`GET /v2/acts/{actor}/builds/default`) and picks the best available option, so it is correct on any build:
+Run one copy at a time against the same history. Changing or clearing the history can make older jobs billable again. After a timeout, interrupted download or failed save, **check the existing run and recover its dataset in Console before retrying**. The [synchronous API](https://docs.apify.com/api/v2/actor-run-sync-get-dataset-items-post) can time out after 300 seconds. A run may have delivered jobs and updated its history even if the client printed nothing. Check IIMJobs `RUN-SUMMARY.unsavedJobIds` for jobs that need to be passed in `skipJobIds` if they are missing from local history.
 
-| Actor input field | What happens | Charged for skipped jobs? |
-|---|---|---|
-| `onlyNewSinceLastRun: true` (+ optional `stateName`), monitor mode in the latest builds | The actor keeps the ids it has delivered for that search in a key-value store **in your Apify account** and skips them before fetching details. Set `stateName` to keep several saved searches apart; use a new key to start a fresh feed. | No |
-| `skipJobIds: [...]` | The script sends the ids it has already seen; the actor leaves them out. | No |
-| neither | Everything posted in the last day comes back and the script filters locally. | Yes, for the repeats |
+## Cost examples
 
-Check which fields your build has: `curl -s -H "Authorization: Bearer $APIFY_TOKEN" https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper/builds/default | python -c "import json,sys; print(list(json.loads(json.load(sys.stdin)['data']['inputSchema'])['properties']))"`.
+At December 2026 list prices with default memory, IIMJobs and Hirist charge $0.005 per job plus $0.001 to start. Getting 50 jobs costs $0.251. A run with only previously delivered jobs can still cost $0.001. Foundit and Instahyre charge $0.0008 per job plus $0.001 to start. The clients leave descriptions off. Job prices are the same with descriptions enabled.
 
-## Scheduling it
-
-- **cron**: `0 8 * * * cd /path/to/examples/only-new-jobs && APIFY_TOKEN=... python only_new_jobs.py iimjobs "product manager" >> new-jobs.log`
-- **GitHub Actions**: `on: schedule: - cron: "30 2 * * *"` (08:00 IST), add `APIFY_TOKEN` as a repository secret, commit `.state/` back or cache it. With `onlyNewSinceLastRun` you can skip the state file entirely because the actor remembers for you.
-- **No code at all**: in Apify Console open the actor, fill the input, click *Save as task*, then *Schedules → Create schedule* (daily) and add the task. In the task's *Integrations* tab add Google Sheets, Slack, a webhook, Make or Zapier. See [`../../n8n/iimjobs-new-jobs-to-google-sheets-and-slack.json`](../../n8n/iimjobs-new-jobs-to-google-sheets-and-slack.json) for the n8n version.
-
-## Cost
-
-List prices (December 2026): IIMJobs and Hirist $0.005 per job returned with the description included (`includeDescription` defaults to `true`; the scripts turn it off for a feed and you can turn it back on at the same price), plus $0.001 per run. Foundit and Instahyre $0.0008 per job with the description included either way, plus $0.001 per run (Instahyre has no posting-date filter on the site, so the script's `postedWithinDays` is checked on each job page there). A "product manager" feed on IIMJobs returned about 50 new jobs a day in October 2026, i.e. about $0.25 a day (about $7.50 a month). Jobs skipped by `onlyNewSinceLastRun` or `skipJobIds` cost nothing.
+For the existing n8n workflow, see [IIMJobs to Google Sheets and Slack](../../n8n/iimjobs-new-jobs-to-google-sheets-and-slack.json).
