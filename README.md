@@ -95,6 +95,10 @@ curl -sS -X POST "https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper
 - For runs that can exceed 300 s (full-board exports, thousands of Oracle requisitions) start the run with `POST /v2/acts/{id}/runs`, poll `GET /v2/actor-runs/{runId}`, then read `GET /v2/datasets/{datasetId}/items`.
 - Working versions of both patterns, for every actor: [`examples/run-sync/curl.sh`](examples/run-sync/curl.sh), [`run_sync.py`](examples/run-sync/run_sync.py) (stdlib only), [`run_sync.mjs`](examples/run-sync/run_sync.mjs) (Node 18+, no dependencies).
 
+## Compare registered property sales across the UAE
+
+[Combine Dubai and Abu Dhabi sales in one CSV](examples/uae-property-sales/) with Python 3.10+. Try it offline with the sample files. The example removes mortgages and gifts, keeps each sale, and labels how the two sources report dates and floor area.
+
 ## Schedule it: only new jobs, every morning
 
 [`examples/only-new-jobs/`](examples/only-new-jobs/) is a daily loop for IIMJobs, Hirist, Foundit and Instahyre that returns each job once. It reads the actor's live input schema and uses `onlyNewSinceLastRun` (actor-side memory in your own Apify account, skipped jobs are not charged) or `skipJobIds` when the build offers them, and always keeps a local seen-ids file as a safety net. Python and Node versions, cron and GitHub Actions snippets included.

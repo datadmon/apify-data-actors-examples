@@ -1,0 +1,28 @@
+[
+  {
+    "group": "Sales",
+    "transactionNumber": "SAMPLE-1",
+    "transactionDate": "2026-10-02",
+    "area": "Example area",
+    "project": "Example tower",
+    "propertyType": "Unit",
+    "propertySubType": "Flat",
+    "rooms": "Studio",
+    "offPlan": true,
+    "actualAreaSqm": 45,
+    "transactionValueAed": 900000,
+    "pricePerSqmAed": 20000
+  },
+  {
+    "group": "Mortgage",
+    "transactionNumber": "SAMPLE-2",
+    "transactionDate": "2026-10-02",
+    "transactionValueAed": 600000
+  },
+  {
+    "group": "Gifts",
+    "transactionNumber": "SAMPLE-3",
+    "transactionDate": "2026-10-02",
+    "transactionValueAed": 400000
+  }
+]

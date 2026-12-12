@@ -1,0 +1,32 @@
+[
+  {
+    "transactionDate": "2026-10-01",
+    "municipality": "Abu Dhabi City",
+    "district": "Example district",
+    "community": "Sample",
+    "project": "Block A",
+    "assetClass": "residential",
+    "propertyType": "apartment",
+    "bedrooms": 2,
+    "offPlan": false,
+    "saleSequence": "resale",
+    "soldAreaSqm": 100,
+    "soldShare": 1,
+    "transactionValueAed": 1900000,
+    "pricePerSqmAed": 19000
+  },
+  {
+    "transactionDate": "2026-10-03",
+    "municipality": "Abu Dhabi City",
+    "district": "Example district",
+    "project": null,
+    "assetClass": "residential",
+    "propertyType": "villa",
+    "bedrooms": 3,
+    "offPlan": false,
+    "soldAreaSqm": 75,
+    "soldShare": 0.5,
+    "transactionValueAed": 1200000,
+    "pricePerSqmAed": 16000
+  }
+]
