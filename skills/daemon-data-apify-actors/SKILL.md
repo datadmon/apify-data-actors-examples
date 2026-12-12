@@ -1,6 +1,6 @@
 ---
 name: daemon-data-apify-actors
-description: "Get structured data from the 41 pay-per-result Apify Actors published by data_daemon: Indian job boards (Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, a ten-board feed and an MCP server), company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Oracle Recruiting Cloud), Jobgether, Welcome to the Jungle, Get on Board, Gupy and OnlineJobs.ph jobs, NSE and BSE filings, Indian IPO GMP and subscription, Tickertape fundamentals, HKEX filings and CCASS, Indian MCA company data and new registrations, US import records, UK Gazette insolvency notices, Saudi Etimad tenders, Dubai and Abu Dhabi property registers, Indian and Brazilian property listings, Luma events, podcast transcripts, Instagram Reels, TikTok and Facebook video transcripts, company domain lookup, ChatGPT product feeds and a Python/DuckDB code step. Use when the user asks to scrape, export, monitor or count these sources, wants a daily only-new feed, or needs the rows as JSON, CSV or Excel."
+description: "Get structured data from data_daemon on Apify. This guide covers Indian job boards (Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, a ten-board feed and an MCP server), company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Oracle Recruiting Cloud), Jobgether, Welcome to the Jungle, Get on Board, Gupy and OnlineJobs.ph jobs, NSE and BSE filings, Indian IPO GMP and subscription, Tickertape fundamentals, HKEX filings and CCASS, Indian MCA company data and new registrations, US import records, UK Gazette insolvency notices, Saudi Etimad tenders, Dubai and Abu Dhabi property registers, Indian and Brazilian property listings, Luma events, podcast transcripts, Instagram Reels, TikTok and Facebook video transcripts, company domain lookup, ChatGPT product feeds and a Python/DuckDB code step. Use when the user asks to scrape, export, monitor or count these sources, wants a daily only-new feed, or needs the rows as JSON, CSV or Excel."
 author: Daemon Data
 author_url: https://apify.com/data_daemon
 license: MIT
@@ -14,7 +14,7 @@ metadata:
 
 Disclosure: the author of this skill publishes the Actors it routes to (`data_daemon/*` on Apify Store). They are pay-per-event; no referral parameters are used.
 
-Full catalog with input and output fields: [`AGENTS.md`](../../AGENTS.md) in this repository (also at https://github.com/datadmon/apify-data-actors-examples/blob/main/AGENTS.md).
+The [agent guide](../../AGENTS.md) covers the same 42 Actors and includes input and output fields. Check [Apify Store](https://apify.com/data_daemon) for the full catalog.
 
 **Prices** below were read from each Actor's live pricing on 2026-12-08. They are the list prices on Apify's Free and Starter plans; Scale plans pay 15% less and Business plans and above 30% less. "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. The Actor's Store page always shows the price for the user's plan. Rows that filters, only-new mode or skip lists leave out are not charged.
 
@@ -99,14 +99,14 @@ If the request fits none of these, say so instead of picking the nearest Actor.
 1. **Pick the Actor** from the tables. For a company careers page, look at the URL: `oraclecloud.com/hcmUI/CandidateExperience` goes to the Oracle Actor; Workday, Greenhouse, Lever, Ashby and SmartRecruiters URLs go to Career Site Jobs API. Other platforms are not covered.
 2. **Read the live input schema** before building the input (field names, enums and defaults can change):
    `GET https://api.apify.com/v2/acts/data_daemon~<name>/builds/default` → `data.inputSchema` (JSON string), or `apify actors info data_daemon/<name> --input`.
-3. **Size the cost**: expected rows x price. Cap with the Actor's own limit field (`maxJobs`, `maxJobsPerQuery`, `maxJobsPerSearch`, `maxJobsPerSite`, `maxJobsPerBoard`, `maxResults`, `maxResultsPerSearch`, `maxItems`, `maxEvents`, `episodesPerPodcast`). Options that cost more: `includeLinkedData` (Gazette), `includeDetails` (Etimad), `includeIpoDetails` (IPO tracker), `fullProfile` (Tickertape; on by default in `stocks` mode), `output: "profile"` (ImportYeti), `model: "accurate"` (podcasts and Reels transcripts). Elsewhere descriptions are included in the price, and turning them off only makes runs faster. State the estimate when it is above about $1.
+3. **Estimate cost and apply a cap.** Count start units and variable events, including paid details, profile lookups and transcript minutes. Examples include Gazette linked data, Etimad details, IPO details, Tickertape profiles, ImportYeti profiles and the accurate transcript model. Check the current Store rate and the applicable row limit. State the estimate when it is above about $1. For IIMJobs and Hirist, `allJobs` ignores `maxJobsPerQuery`. Use a positive `maxJobs` and set the platform spending cap. An explicit IIMJobs whole-board date range can reach 10,000 jobs, $50 plus the start charge at list price. For Dubai and Abu Dhabi sale exports, preview the cost with `estimateOnly: true` first.
 4. **Run**:
    ```bash
    curl -sS -X POST "https://api.apify.com/v2/acts/data_daemon~<name>/run-sync-get-dataset-items?clean=1" \
      -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" -d '<input json>'
    ```
    `&format=csv&fields=a,b.c` for CSV; the call waits up to 300 s. For bigger runs: `POST /v2/acts/data_daemon~<name>/runs`, poll `GET /v2/actor-runs/{runId}`, read `GET /v2/datasets/{datasetId}/items`. Via Apify's MCP server: `https://mcp.apify.com?tools=data_daemon/<name>` with `Authorization: Bearer <token>`.
-5. **Validate and deliver**: de-duplicate on the row's id field (`id` for jobs and events, `transactionNumber` for Dubai sales, `noticeId` for Gazette notices); check that returned cities, boards or sites match the request; report how many rows a statistic rests on. Salaries are hidden on most Indian postings (`salaryHidden: true`); never estimate them.
+5. **Validate the results.** Check run status, early stops and source warnings before treating an empty response as an empty market. Match jobs by board and job ID. Preserve distinct property rows. A Dubai `transactionNumber` can repeat across sales, and multiple Abu Dhabi sales can have identical public fields. Use `transactionGroup: "sales"` for Dubai sold prices, use non-overlapping date ranges and keep the original row position within each file. See the [UAE example](../../examples/uae-property-sales/). Check locations and sources against the request. Report sample sizes and the count of disclosed salaries. Leave hidden salaries blank.
 
 Two Actors also answer without a run:
 - **India Jobs MCP**: MCP server URL `https://data-daemon--india-jobs-mcp.apify.actor/mcp` (Streamable HTTP, `Authorization: Bearer <token>`).
@@ -114,7 +114,7 @@ Two Actors also answer without a run:
 
 ## Daily feeds
 
-Save the input as an Apify task, schedule it, and turn on the Actor's only-new switch. Each Actor keeps the memory in the user's own account (`stateName` names it), and rows it skips are not charged. The switch has three names:
+Only-new mode uses delivery history in the user’s account. A skipped record incurs no result charge. A start charge can still apply. Keep runs sequential within a history. For IIMJobs and Hirist, a three-day overlap captures postings added after the previous morning’s search. On OnlineJobs.ph check the reported coverage window before assuming a daily search covered the full day. After a timeout, check the existing dataset and any IDs missing from history before retrying. Look up the appropriate switch below.
 
 - `onlyNewSinceLastRun`: Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, India Jobs Feed, Career Site Jobs API, Oracle, Jobgether, Welcome to the Jungle, Gupy, OnlineJobs.ph, Luma, Gazette, ImportYeti, Magicbricks, Zap Imóveis, new company registrations, podcast transcripts.
 - `onlyNew`: NSE, BSE, HKEX, Etimad, Dubai transactions, Dubai rent contracts, Dubai projects, Abu Dhabi, Get on Board, Reels transcripts.
@@ -124,7 +124,7 @@ Explicit exclusions: `skipJobIds` (Naukri, IIMJobs, Hirist, foundit, Instahyre, 
 
 ## Minimal inputs
 
-One small input per Actor. Every field name was checked against the deployed input schema on 2026-11-29 (Instagram Reels Transcript on 2026-11-30); values come from the schema's own defaults and examples. These inputs were not run for this page, so read the run's status message.
+The 42 sample inputs were checked against the deployed schemas on 12 December 2026 UTC. The schema check did not start any runs. Check the current build before sending a request.
 
 | Actor | Input |
 |---|---|

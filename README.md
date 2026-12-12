@@ -1,8 +1,8 @@
 # Daemon Data - Apify actor examples
 
-Ready-to-run **Python, Node.js, curl and n8n** examples for the [Daemon Data](https://apify.com/data_daemon) pay-per-result data actors on Apify, plus an [`AGENTS.md`](AGENTS.md) and a [Claude/agent skill](skills/daemon-data-apify-actors/SKILL.md) that describe every actor (id, when to use it, input, output fields) for AI agents and coding assistants.
+Use these **Python, Node.js, curl and n8n** examples to try the [Daemon Data Actors on Apify](https://apify.com/data_daemon). The [agent guide](AGENTS.md) and [skill](skills/daemon-data-apify-actors/SKILL.md) cover the Actors listed here.
 
-Every actor reads a site's own JSON endpoints, so runs take seconds, need no proxy or login, and you pay per record returned (compute is included).
+**Check the cost before running.** Choose a small result limit and set a spending cap in Apify. Billing units vary by Actor. Some charge for starting a run even if it returns no rows. A source can limit the visible history or require a managed proxy. See the linked Store page for current prices and coverage.
 
 ## India Jobs MCP client setup
 
@@ -93,7 +93,7 @@ curl -sS -X POST "https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper
 
 - Add `&format=csv&fields=title,company.name,locations,applicants,postedAt,url` for a CSV with chosen columns (also `xlsx`, `xml`, `rss`).
 - For runs that can exceed 300 s (full-board exports, thousands of Oracle requisitions) start the run with `POST /v2/acts/{id}/runs`, poll `GET /v2/actor-runs/{runId}`, then read `GET /v2/datasets/{datasetId}/items`.
-- Working versions of both patterns, for every actor: [`examples/run-sync/curl.sh`](examples/run-sync/curl.sh), [`run_sync.py`](examples/run-sync/run_sync.py) (stdlib only), [`run_sync.mjs`](examples/run-sync/run_sync.mjs) (Node 18+, no dependencies).
+- Try both patterns with [`examples/run-sync/curl.sh`](examples/run-sync/curl.sh), [`run_sync.py`](examples/run-sync/run_sync.py) (stdlib only), [`run_sync.mjs`](examples/run-sync/run_sync.mjs) (Node 18+, no dependencies).
 
 ## Compare registered property sales across the UAE
 
@@ -101,20 +101,20 @@ curl -sS -X POST "https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper
 
 ## Schedule it: only new jobs, every morning
 
-[`examples/only-new-jobs/`](examples/only-new-jobs/) is a daily loop for IIMJobs, Hirist, Foundit and Instahyre that returns each job once. It reads the actor's live input schema and uses `onlyNewSinceLastRun` (actor-side memory in your own Apify account, skipped jobs are not charged) or `skipJobIds` when the build offers them, and always keeps a local seen-ids file as a safety net. Python and Node versions, cron and GitHub Actions snippets included.
+[Python and Node examples for new jobs](examples/only-new-jobs/) cover IIMJobs, Hirist, Foundit and Instahyre. They check the live input schema and send supported history or exclusion fields before billing. Each also keeps a local list of job IDs. For a daily IIMJobs or Hirist search, use overlapping dates such as `--days 3` to catch jobs posted after yesterday’s run. `--max-usd` sets the run budget.
 
 No-code alternative: in Apify Console, fill the input, *Save as task*, *Schedules → Create schedule* (daily), then in the task's *Integrations* tab add Google Sheets, Slack, a webhook, Make or Zapier.
 
 ## n8n
 
-- [`n8n/iimjobs-new-jobs-to-google-sheets-and-slack.json`](n8n/iimjobs-new-jobs-to-google-sheets-and-slack.json): Schedule (08:00 daily) → HTTP Request to `run-sync-get-dataset-items` → Google Sheets *append or update* (matched on job `id`, so re-runs never duplicate rows) → one Slack message with the count. Uses only built-in n8n nodes.
-- `n8n/<actor>.json`: the same schedule → HTTP Request → Google Sheets *append* pattern for every actor.
+- The [IIMJobs workflow](n8n/iimjobs-new-jobs-to-google-sheets-and-slack.json) checks for new jobs at 08:00, matches rows in Google Sheets by job `id`, and sends a count to Slack. Review its search and budget before enabling it.
+- The individual `n8n/<actor>.json` files append rows to Google Sheets. Repeating a run can append the same rows and charge for them again. Check the Actor’s only-new options first.
 
 Import with *Workflows → Import from file*, then create two credentials: **Header Auth** (name `Authorization`, value `Bearer <your Apify token>`) for the HTTP Request node, and your Google Sheets (and Slack) account. Replace the sheet URL in the Google Sheets node.
 
 ## AI agents and MCP
 
-- [`AGENTS.md`](AGENTS.md): every actor's id, when to use it (and when not to), a verified input example, output fields and list price, plus the REST/MCP/CLI call patterns and cost-sizing rules. Drop it into your agent's context or repository.
+- The [agent guide](AGENTS.md) lists Actor IDs, use cases, sample inputs, prices and call patterns. Each example states which checks were performed. Confirm the current input schema before using it.
 - [`skills/daemon-data-apify-actors/SKILL.md`](skills/daemon-data-apify-actors/SKILL.md): the same catalog as a skill with frontmatter, for Claude Code, Codex and other skill-aware assistants.
 - MCP: add `https://mcp.apify.com?tools=data_daemon/iimjobs-jobs-scraper,data_daemon/india-ipo-tracker` (any list of our actor names) to your MCP client, with header `Authorization: Bearer <APIFY_TOKEN>` or OAuth. Docs: https://docs.apify.com/platform/integrations/mcp
 

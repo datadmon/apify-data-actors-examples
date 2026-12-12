@@ -1,6 +1,6 @@
 # AGENTS.md - Daemon Data actors on Apify
 
-Machine-readable notes for AI agents, coding assistants and MCP clients that need structured data from the 42 public actors published by `data_daemon` on Apify Store (https://apify.com/data_daemon): Indian job boards with a ten-board feed and an MCP server, company career sites, remote and regional job boards, NSE/BSE/HKEX filings, Indian IPOs and stock fundamentals, Indian company records, US import records, UK insolvency notices, Saudi tenders, Dubai and Abu Dhabi property registers, Indian and Brazilian property listings, Luma events, podcast and short-video transcripts, company domains, ChatGPT product feeds and a Python/DuckDB code step. They run on Apify's platform, read public sources without logging in, and charge per record returned. Prices: section 1.1. Input examples marked "verified" returned data on the date shown (2026-10-18 unless stated); the minimal inputs in 3.13 were checked against the live input schemas on 2026-11-29 (Instagram Reels Transcript on 2026-11-30) but not run.
+This guide covers 42 Daemon Data Actors for agents, coding assistants and MCP clients. See the [Store](https://apify.com/data_daemon) for the current public catalog. Section 1.1 lists prices. Inputs marked verified returned data on the date shown, or on 18 October 2026 when no date appears. Section 3.13 contains smaller examples checked against input schemas only.
 
 ## 1. Which actor
 
@@ -151,9 +151,10 @@ curl -sS "https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper/builds/
 Other routes: Apify MCP server `https://mcp.apify.com?tools=data_daemon/iimjobs-jobs-scraper,data_daemon/india-ipo-tracker` (comma-separate any of the names above; Bearer header or OAuth; tools `search-actors`, `fetch-actor-details`, `call-actor` are also available); India Jobs MCP's own server `https://data-daemon--india-jobs-mcp.apify.actor/mcp` (Streamable HTTP, Bearer header); India Company Data's lookup API `GET https://data-daemon--india-company-data.apify.actor/company/<CIN>` or `/search?name=<registered name>` (Bearer header, no run to start); Apify CLI `apify call data_daemon/<name> -i '<json>'`, SDKs `apify-client` (Python, Node). Ready scripts: [`examples/run-sync/`](examples/run-sync/), [`examples/only-new-jobs/`](examples/only-new-jobs/).
 
 Rules of thumb:
-- **Size the cost first**: records x price per event (section 1.1). Cap with the actor's own limit field: `maxJobs`, `maxJobsPerQuery`, `maxJobsPerSearch`, `maxJobsPerSite`, `maxJobsPerBoard`, `maxResults`, `maxResultsPerSearch`, `maxItems`, `maxEvents`, `episodesPerPodcast`. Tell the user the estimate when it is above about $1.
+- **Estimate total cost before running.** Include any start units, variable events and optional details in section 1.1. Set the run’s spending cap and use the matching result limit from the live schema. Tell the user the estimate when it is above about $1. For IIMJobs and Hirist with `allJobs`, set `maxJobs` because `maxJobsPerQuery` is ignored.
 - **Options that cost more**: `includeLinkedData` on Gazette (+$0.003 per notice, on by default), `includeDetails` on Etimad (+$0.007 per tender), `includeIpoDetails` on the IPO tracker ($0.015 per IPO), `fullProfile` on Tickertape ($0.02 per profile, on by default in `stocks` mode), `output: "profile"` on ImportYeti ($0.01 per profile), `model: "accurate"` on podcast transcripts ($0.005 per minute) and on Reels transcripts ($0.008 per minute). On every other actor descriptions and details are included in the row price (on IIMJobs, Hirist and Oracle since 2026-11-02); turning them off only makes runs faster.
-- **Daily feeds**: save the input as a task, schedule it and turn on the actor's only-new switch (memory in the user's account, named by `stateName`; skipped rows not charged). The switch is `onlyNewSinceLastRun` on the job boards (except Get on Board), India Jobs Feed, Career Site Jobs API, Oracle, Luma, Gazette, ImportYeti, Magicbricks, Zap Imóveis, new company registrations and podcast transcripts; `onlyNew` on NSE, BSE, HKEX, Etimad, Get on Board, the Dubai and Abu Dhabi registers and Reels transcripts; `onlyChanged` (watchlist) on India Company Data. Explicit exclusions are `skipJobIds`, `skipIds` or `skipEventIds` depending on the actor (read the live schema). On Instahyre the date is checked per job page, so prefer only-new mode over `postedWithinDays: 1` there. Always de-duplicate on the id field client-side too.
+- **Daily feeds.** Use one saved history per feed and run each history sequentially. The switch is `onlyNewSinceLastRun` for the job boards except Get on Board, India Jobs Feed, Career Site Jobs API, Oracle, Luma, Gazette, ImportYeti, Magicbricks, Zap Imóveis, new company registrations and podcast transcripts. Use `onlyNew` on NSE, BSE, HKEX, Etimad, Get on Board, the Dubai and Abu Dhabi registers and Reels transcripts. Use `onlyChanged` in India Company Data watchlist mode.
+- **Avoid paying twice.** Check the live schema for `skipJobIds`, `skipIds` or `skipEventIds`. For jobs, save the board and job ID together. Use overlapping dates and check each result limit. On Instahyre the date is checked per job page, so prefer only-new mode over a one-day filter. If a run stops, recover its dataset and check the status before retrying. The [job clients](examples/only-new-jobs/) demonstrate overlapping dates and spending caps. For property records see section 3.6 before removing any rows.
 - **Never fill gaps**: salaries are hidden on most Indian postings (`salaryHidden: true`); report the count of disclosed salaries next to any statistic.
 - **Run-sync limit**: 300 s. Full-board exports and big Oracle tenants (JPMC has 7,000+ open jobs) need the async pattern.
 
@@ -185,11 +186,13 @@ Input (verified: `{"queries":["product manager"],"postedWithinDays":7,"maxJobsPe
 | `queries` string[] | one search per keyword; results de-duplicated across keywords |
 | `locations` string[] | city filter matched against the job's listed cities: `Bangalore`, `Mumbai`, `Delhi NCR`, `Gurgaon`, `Pune`, `Hyderabad`, `Chennai`, `Remote`, `Anywhere in India` |
 | `minExperience` / `maxExperience` int | years; overlap with the posting's range |
-| `postedWithinDays` int | 1, 3, 7, 15, 30; omit for all |
+| `postedWithinDays` int | 1–365 calendar days in India. The default is 3 for `allJobs` and for `onlyNewSinceLastRun`. A value of 1 starts at midnight. |
 | `includeDescription` bool (default true) | full JD text + HTML and company profile; included in the job price |
 | `maxJobsPerQuery` int (default 40), `maxJobs` int (0 = no cap) | cost caps |
 | `onlyNewSinceLastRun` bool, `stateName` string, `skipJobIds` array | monitor mode and explicit exclusions; read the live schema |
-| `allJobs` bool | every job on the board, no keyword |
+| `allJobs` bool | Search without keywords. Use a positive `maxJobs` cap. The per-query limit is ignored. |
+
+**IIMJobs import size.** With `allJobs` and an explicit `postedWithinDays`, a large import can reach 500 pages of 20 jobs. At $0.005 per job, 10,000 jobs would cost $50 plus the start charge. Site availability and limits can shorten the result. For a small test, `maxJobs: 50` caps the job cost at $0.25 at list price. Check `RUN-SUMMARY` for an early stop or `unsavedJobIds` before repeating a feed.
 
 Output, one record per job: `id`, `site`, `url`, `title`, `designation`, `company` {`name`, `domain`, `logo`, `confidential`, `ambitionBoxRating`, `ambitionBoxReviews`, `ambitionBoxUrl`, `about`}, `recruiter` {`designation`; `name` only where the board shows it publicly, otherwise masked}, `experienceMinYears`, `experienceMaxYears`, `salaryMinLpa`, `salaryMaxLpa`, `salaryHidden`, `locations` [], `remote`, `skills` [], `mandatorySkills` [], `applicants`, `postedAt` (ISO), `description`, `descriptionHtml` (with `includeDescription`), `query`, `scrapedAt`.
 
@@ -197,7 +200,7 @@ Cost: `job` $0.005 with the description included ($5 per 1,000 jobs) plus one `a
 
 ### 3.2 Hirist.tech Jobs Scraper - `data_daemon/hirist-jobs-scraper` (`z2fAtS4KgvaqkK85b`)
 
-https://apify.com/data_daemon/hirist-jobs-scraper - Hirist.tech (hirist.com), India's tech-only board (same publisher as IIMJobs). **Identical input and output schema to 3.1**; the only difference is the board.
+https://apify.com/data_daemon/hirist-jobs-scraper covers Indian technology jobs. The search fields match IIMJobs in section 3.1. Hirist has a separate paging limit of 201 pages per search. A long date range can exceed it.
 
 Use when: Indian software/data/DevOps/product-tech roles; skills demand (tagged `skills` and `mandatorySkills` per posting); tech salary bands where disclosed; a daily feed of new tech roles.
 
@@ -303,6 +306,10 @@ https://apify.com/data_daemon/dubai-property-transactions - registered transacti
 
 Use when: sold prices and price per sqm by area/project; off-plan vs ready sales volumes; mortgage registrations; weekly market stats for Dubai; comps for a valuation.
 
+**Before exporting.** The DLD gateway serves the current year. For a sales-only comparison, set `transactionGroup` to `sales`. The default includes mortgages and gifts. First request a quote with `estimateOnly: true` and the same filters. For the export, turn off the quote, cap `maxItems` and set the run’s spending limit. If an older task has the proxy turned off and the gateway refuses the request, restore the managed proxy default. Check the run status before interpreting an empty result.
+
+A Dubai `transactionNumber` can cover several rows. In October 2026, 11,902 sale rows had 11,900 distinct numbers. Keep all rows within a non-overlapping export, including rows with the same number. The [two-market example](examples/uae-property-sales/) maps the fields separately for Dubai and Abu Dhabi and keeps the source row. A source row is meaningful only within its file.
+
 Input (verified: `{"transactionGroup":"sales","maxItems":3}` → 3 rows; dates default to the last 7 days, `daysBack`):
 
 ```json
@@ -320,7 +327,7 @@ Input (verified: `{"transactionGroup":"sales","maxItems":3}` → 3 rows; dates d
 | `areaId` string | one DLD area id (each row carries its `areaId`) |
 | `includeArabic` bool | adds Arabic names |
 | `maxItems` int (default 200; 0 = all in range) | a busy week has 5,000+ sales |
-| `onlyNew` bool, `stateName` string | daily feed: each transaction delivered once |
+| `onlyNew` bool, `stateName` string | Use the same saved history for sequential incremental runs. Check the last dataset before retrying a stopped run. |
 | `sort`, `dateFilter` | `TRANSACTION_NUMBER_ASC` / `TRANSACTION_NUMBER_DESC`; filter on `transactionDate` or `dldBusinessDay` |
 
 Output, one record per transaction: `transactionNumber`, `transactionDate`, `transactionDateTime`, `group`, `groupId`, `procedure` (e.g. `Sell`, `Sell - Pre registration`, `Mortgage Registration`), `procedureId`, `usage`, `offPlan`, `freehold`, `area`, `areaId`, `project`, `masterProject`, `propertyType`, `propertySubType`, `rooms`, `parking`, `buildingAge`, `parcelId`, `propertyId`, `transactionValueAed`, `procedureAreaSqm`, `actualAreaSqm`, `pricePerSqmAed`, `nearestMetro`, `nearestMall`, `nearestLandmark`, `totalSellers`, `totalBuyers`, `source`, `scrapedAt`.
@@ -508,7 +515,7 @@ Price: job/start FREE and BRONZE $0.0008/$0.001; SILVER $0.00068/$0.00085; GOLD+
 
 ### 3.13 Every other actor: a minimal input
 
-Field names checked against each actor's deployed input schema on 2026-11-29; values come from the schema's defaults and examples. Not run for this page: read the live schema (`/builds/default`) for the full field list and the actor page for the output fields. Prices: section 1.1.
+We checked these 30 inputs against the deployed schemas on 12 December 2026 UTC. This check did not execute them. See `/builds/default` for current fields and the Store page for output examples. Section 1.1 lists prices.
 
 | Actor | Actor id | Minimal input |
 |---|---|---|
