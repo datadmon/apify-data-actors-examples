@@ -28,11 +28,13 @@ Open [Abu Dhabi property transactions](https://apify.com/data_daemon/abu-dhabi-p
 
 1. Run each quote and read the status message. The quote saves no sales. Dubai's source covers the current year. For a later year choose a completed week within that year in both inputs.
 2. For the paid sample, set `estimateOnly` to `false`, keep `maxItems` at 10, and set a maximum charge of $0.05 on each run. At the December 2026 list price of $0.002 per sale, ten results cost $0.02 per market. Check the current quotes before you proceed.
-3. Check the final run messages. Download **all fields** from each dataset as JSON or JSON Lines. Name the files `dubai.json` and `abu.json`, then run
+3. Check the final run messages for errors or early stops. Record the actual row count shown in each dataset. Download **all rows and fields** as JSON or JSON Lines. Name the files `dubai.json` and `abu.json`. If both datasets show ten rows, run
 
 ```bash
-python uae_sales_one_table.py --dubai dubai.json --abu-dhabi abu.json --out sales.csv
+python uae_sales_one_table.py --dubai dubai.json --dubai-rows 10 --abu-dhabi abu.json --abu-dhabi-rows 10 --out sales.csv
 ```
+
+Replace each 10 with the corresponding dataset count before filtering out mortgages or gifts. The optional count checks catch short downloads, including JSON Lines files cut between records. If a count differs, download the original dataset again to avoid paying for another run. Matching counts cannot establish source completeness or detect a missing row replaced by a duplicate.
 
 On 12 December 2026 UTC, both quotes recorded zero charge events. Each paid sample produced ten sales with ten result events. This small sample checks the import. A capped export can miss whole districts or price bands.
 
@@ -54,6 +56,7 @@ On 12 December 2026 UTC, both quotes recorded zero charge events. Each paid samp
 ## Use the results carefully
 
 - For an Abu Dhabi whole-property price comparison, filter to `soldShare = 1`. A blank share carries no information. Compare similar property classes, bedroom counts and off-plan status within each market. Leave missing prices per square metre blank.
+- Check zero values separately before comparing prices. The October Abu Dhabi export had six whole-share records with a zero transaction value and seven records with a zero unit price. The CSV retains those source values.
 - A transaction number can repeat in Dubai, and multiple Abu Dhabi units can share all public details. The script keeps each sale. Use one non-overlapping export per market and period. A row position is meaningful only within its file.
 - Project names alone make unreliable links to a project register. Keep unmatched sales and inspect ambiguous names before aggregating.
 

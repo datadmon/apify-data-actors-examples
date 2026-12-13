@@ -49,6 +49,28 @@ class MappingTests(unittest.TestCase):
                 api.merge(a, b)
         self.assertEqual(api.merge([], []), ([], {}))
 
+    def test_download_counts_before_filtering(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            folder = Path(tempdir)
+            dx, ad, dest = folder / "dx.json", folder / "ad.jsonl", folder / "data.csv"
+            dx.write_text(json.dumps(DX), encoding="utf-8")
+            ad.write_text(json.dumps(AD[0]) + "\n", encoding="utf-8")
+            args = ["--dubai", str(dx), "--abu-dhabi", str(ad), "--out", str(dest)]
+            for counts, message in [
+                (["--dubai-rows", "3", "--abu-dhabi-rows", "2"], "ad.jsonl row count is 1, expected 2"),
+                (["--dubai-rows", "2"], "dx.json row count is 3, expected 2"),
+            ]:
+                errors = io.StringIO()
+                with self.subTest(counts=counts), redirect_stderr(errors), self.assertRaises(SystemExit):
+                    api.main(args + counts)
+                self.assertIn(message, errors.getvalue())
+                self.assertFalse(dest.exists())
+            ad.write_text("[]", encoding="utf-8")
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(api.main(args + ["--dubai-rows", "3", "--abu-dhabi-rows", "0"]), 0)
+            with dest.open(encoding="utf-8-sig", newline="") as stream:
+                self.assertEqual(len(list(csv.DictReader(stream))), 1)
+
     def test_files_and_overwrite_guard(self):
         with tempfile.TemporaryDirectory() as tempdir, redirect_stderr(io.StringIO()):
             folder = Path(tempdir)

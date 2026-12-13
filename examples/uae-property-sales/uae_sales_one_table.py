@@ -23,7 +23,7 @@ DUBAI = "Dubai"
 ABU = "Abu Dhabi"
 
 
-def read_items(path: Path) -> list[dict]:
+def read_items(path: Path, expected: int | None = None) -> list[dict]:
     text = path.read_text(encoding="utf-8-sig").strip()
     if not text:
         raise ValueError(f"{path.name} is empty. Use [] for a verified empty dataset.")
@@ -33,6 +33,11 @@ def read_items(path: Path) -> list[dict]:
         items = [json.loads(line) for line in text.splitlines() if line.strip()]
     if not isinstance(items, list) or any(not isinstance(row, dict) for row in items):
         raise ValueError(f"Expected an array of objects or JSON Lines in {path.name}")
+    if expected is not None and len(items) != expected:
+        raise ValueError(
+            f"{path.name} row count is {len(items)}, expected {expected}. "
+            "Check the dataset count and download all rows from the existing run."
+        )
     return items
 
 
@@ -141,10 +146,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dubai", type=Path, required=True)
     parser.add_argument("--abu-dhabi", type=Path, required=True)
+    parser.add_argument("--dubai-rows", type=int, help="Dubai dataset row count before filtering")
+    parser.add_argument("--abu-dhabi-rows", type=int, help="Abu Dhabi dataset row count")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        rows, stats = merge(read_items(args.dubai), read_items(args.abu_dhabi))
+        rows, stats = merge(read_items(args.dubai, args.dubai_rows),
+                            read_items(args.abu_dhabi, args.abu_dhabi_rows))
         with args.out.open("x", newline="", encoding="utf-8-sig") as stream:
             writer = csv.DictWriter(stream, fieldnames=COLUMNS)
             writer.writeheader()

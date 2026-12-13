@@ -1,6 +1,6 @@
 # Only new jobs, every morning
 
-Use Python 3.9+ or Node.js 18.3+ to read [IIMJobs](https://apify.com/data_daemon/iimjobs-jobs-scraper), [Hirist](https://apify.com/data_daemon/hirist-jobs-scraper), [Foundit](https://apify.com/data_daemon/foundit-jobs-scraper) or [Instahyre](https://apify.com/data_daemon/instahyre-jobs-scraper). No packages are required. Set `APIFY_TOKEN` in your environment or secret manager first. Each command starts a paid run.
+Use Python 3.9+ or Node.js 18.3+ to read [IIMJobs](https://apify.com/data_daemon/iimjobs-jobs-scraper), [Hirist](https://apify.com/data_daemon/hirist-jobs-scraper), [Foundit](https://apify.com/data_daemon/foundit-jobs-scraper) or [Instahyre](https://apify.com/data_daemon/instahyre-jobs-scraper). No packages are required. Set `APIFY_TOKEN` in your environment or secret manager before a paid search. Recovery runs offline.
 
 ## Get yesterday’s jobs as well as today’s
 
@@ -24,7 +24,24 @@ The imported functions take the same options as `fetch_new_jobs("iimjobs", ["pro
 2. A local file at `.state/<site>-seen.json` under your **working directory** holds up to 120 days of IDs per board. When `skipJobIds` is available, the script sends those IDs too. This covers overlap across keyword lists and can help when remote history changes. Use one directory per account and keep the file private.
 3. The script filters duplicate IDs again before printing. Filtering after download cannot reverse a charge. If the schema has neither supported form of server-side filtering, the script stops before starting a run.
 
-Run one copy at a time against the same history. Changing or clearing the history can make older jobs billable again. After a timeout, interrupted download or failed save, **check the existing run and recover its dataset in Console before retrying**. The [synchronous API](https://docs.apify.com/api/v2/actor-run-sync-get-dataset-items-post) can time out after 300 seconds. A run may have delivered jobs and updated its history even if the client printed nothing. Check IIMJobs `RUN-SUMMARY.unsavedJobIds` for jobs that need to be passed in `skipJobIds` if they are missing from local history.
+Both clients use the same per-board lock and pending marker. Run one copy at a time in the same working directory. Separate machines, directories and older versions cannot see each other's locks. Clearing history can make older jobs billable again.
+
+## Recover jobs without starting another run
+
+The [synchronous API](https://docs.apify.com/api/v2/actor-run-sync-get-dataset-items-post) can time out after 300 seconds. A run may have delivered jobs even if the client printed nothing. If a request, download or local save fails, `.state/<site>.pending` blocks another paid search on that board.
+
+1. In Apify Console, find the run for this account and board. Wait for it to finish. Even failed or aborted runs can have saved rows. Check the dataset and `RUN-SUMMARY`, including any `unsavedJobIds`.
+2. Save the **entire dataset** as a JSON array with the original `id` field. Keep a copy. Use the row count shown in Console. The client checks that count and the IDs but cannot tell if you picked the wrong run. If you confirmed no run started or no rows were saved, use a file containing `[]` and a count of zero.
+3. From the original working directory, run **one** of these commands, replacing the board, filename and count. If you set a custom state directory, run from a directory where `.state` points to it.
+
+```bash
+python only_new_jobs.py iimjobs --recover jobs.json --rows 37
+node only_new_jobs.mjs iimjobs --recover jobs.json --rows 37
+```
+
+Recovery merges IDs into local history and prints previously unseen jobs. A row count mismatch or invalid ID leaves the marker in place. After a successful save, you can resume normal searches. The next search sends the merged IDs in `skipJobIds` when supported. Recovery does not change your hosted feed or reverse charges.
+
+If the client was killed, first confirm no copy is still running, then remove only the empty `.state/<site>.lock` directory. Keep any pending marker. History is saved before output, so use the original dataset directly if printing was interrupted after the save.
 
 ## Cost examples
 
