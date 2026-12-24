@@ -9,11 +9,8 @@ if (-not $Publisher) {
     if (Test-Path -LiteralPath $workspacePublisher) { $Publisher = (Resolve-Path -LiteralPath $workspacePublisher).Path }
     else { $Publisher = (Get-Command mcp-publisher -ErrorAction Stop).Source }
 }
-$targets = @('india-jobs-mcp','india-jobs-feed','naukri-jobs-scraper',
-             'iimjobs-jobs-scraper','india-ipo-tracker','uk-gazette-insolvency-notices',
-             'abu-dhabi-property-transactions','dubai-property-transactions','dubai-rent-contracts',
-             'hirist-jobs-scraper','nse-corporate-announcements','onlinejobs-ph-scraper',
-             'oracle-hcm-jobs-scraper','spyfu-seo-ppc-scraper')
+# Every folder with a server.json is a registry entry. Versions that are already published are skipped below.
+$targets = @(Get-ChildItem -LiteralPath $PSScriptRoot -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'server.json') } | Sort-Object Name | ForEach-Object { $_.Name })
 $venvPython = Join-Path $PSScriptRoot '../../tmp/reach-r1r2-venv/Scripts/python.exe'
 $Python = if (Test-Path -LiteralPath $venvPython) { (Resolve-Path -LiteralPath $venvPython).Path } else { (Get-Command python).Source }
 & $Python (Join-Path $PSScriptRoot 'validate_manifests.py')
@@ -25,7 +22,7 @@ if (-not $UseExistingLogin) {
 }
 foreach ($slug in $targets) {
     $manifest = Join-Path $PSScriptRoot "$slug/server.json"
-    $entry = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
+    $entry = Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json
     $encodedName = [uri]::EscapeDataString($entry.name)
     $url = "https://registry.modelcontextprotocol.io/v0.1/servers/$encodedName/versions/$($entry.version)"
     $existing = $null

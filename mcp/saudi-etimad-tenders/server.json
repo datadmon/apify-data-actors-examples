@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.datadmon/saudi-etimad-tenders",
-  "description": "Saudi Etimad government tenders as JSON: agency, deadlines, region, award results. $3/1k + details",
+  "description": "Saudi Etimad government tenders as JSON: agency, deadline, region $3/1k; award results +$7/1k",
   "title": "Saudi Etimad Tenders (Apify) - government tenders and award results from tenders.etimad.sa",
   "repository": {
     "url": "https://github.com/datadmon/apify-data-actors-examples",
     "source": "github"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://apify.com/data_daemon/saudi-etimad-tenders",
   "remotes": [
     {
@@ -16,7 +16,7 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Apify API token as 'Bearer <APIFY_TOKEN>'. Free token at https://console.apify.com/account/integrations",
+          "description": "Required: Bearer <APIFY_TOKEN> from https://console.apify.com/settings/integrations; include the Bearer prefix.",
           "isRequired": true,
           "isSecret": true
         }

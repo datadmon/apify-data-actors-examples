@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.datadmon/otodom-storia-imovirtual-scraper",
+  "description": "Otodom, Storia, Imovirtual listings (Poland, Romania, Portugal) as JSON: price, area. $1/1k",
+  "title": "Otodom, Storia & Imovirtual Scraper (Apify) - Poland, Romania and Portugal property listings",
+  "repository": {
+    "url": "https://github.com/datadmon/apify-data-actors-examples",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/data_daemon/otodom-storia-imovirtual-scraper",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=data_daemon/otodom-storia-imovirtual-scraper",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Required: Bearer <APIFY_TOKEN> from https://console.apify.com/settings/integrations; include the Bearer prefix.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

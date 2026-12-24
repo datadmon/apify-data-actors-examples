@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.datadmon/nse-corporate-announcements",
-  "description": "NSE India filings as JSON: announcements, ex-dates, board meetings, bulk deals, ratings. $5/1k",
+  "description": "NSE India filings as JSON: announcements, results, insider trades, shareholding, bulk deals. $5/1k",
   "title": "NSE Corporate Announcements (Apify) - NSE India filings, corporate actions, bulk and block deals",
   "repository": {
     "url": "https://github.com/datadmon/apify-data-actors-examples",
     "source": "github"
   },
-  "version": "1.0.2",
+  "version": "1.0.3",
   "websiteUrl": "https://apify.com/data_daemon/nse-corporate-announcements",
   "remotes": [
     {
@@ -16,7 +16,7 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Apify API token as 'Bearer <APIFY_TOKEN>'. Free token at https://console.apify.com/account/integrations",
+          "description": "Required: Bearer <APIFY_TOKEN> from https://console.apify.com/settings/integrations; include the Bearer prefix.",
           "isRequired": true,
           "isSecret": true
         }

@@ -1,31 +1,32 @@
-"""Validate the Registry publication targets using the Registry's JSON schema."""
+"""Validate every server.json in this folder against the MCP Registry's JSON schema."""
 import json
 from pathlib import Path
 from urllib.request import urlopen
 
 import jsonschema
 
-TARGETS = ['india-jobs-mcp', 'india-jobs-feed', 'naukri-jobs-scraper',
-           'iimjobs-jobs-scraper', 'india-ipo-tracker', 'uk-gazette-insolvency-notices',
-           'abu-dhabi-property-transactions', 'dubai-property-transactions', 'dubai-rent-contracts',
-           'hirist-jobs-scraper', 'nse-corporate-announcements', 'onlinejobs-ph-scraper',
-           'oracle-hcm-jobs-scraper', 'spyfu-seo-ppc-scraper']
 ROOT = Path(__file__).resolve().parent
+SCHEMA = 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json'
 
 
 def main():
-    with urlopen('https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json', timeout=60) as response:
+    with urlopen(SCHEMA, timeout=60) as response:
         schema = json.load(response)
-    for slug in TARGETS:
-        entry = json.loads((ROOT / slug / 'server.json').read_text(encoding='utf-8'))
+    manifests = sorted(ROOT.glob('*/server.json'))
+    assert manifests, 'no server.json found'
+    for path in manifests:
+        slug = path.parent.name
+        entry = json.loads(path.read_text(encoding='utf-8'))
+        assert entry['$schema'] == SCHEMA, slug
         jsonschema.validate(entry, schema)
         assert entry['name'] == 'io.github.datadmon/' + slug
-        assert len(entry['description']) <= 100
+        assert len(entry['description']) <= 100 and len(entry['title']) <= 100, slug
         for remote in entry['remotes']:
             assert 'token=' not in remote['url']
             auth = next(h for h in remote['headers'] if h['name'] == 'Authorization')
             assert auth['isRequired'] and auth['isSecret']
         print('Validated', entry['name'], entry['version'])
+    print(len(manifests), 'entries are valid')
 
 
 if __name__ == '__main__':

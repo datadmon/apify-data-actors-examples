@@ -116,25 +116,7 @@ then launches the actual pinned Desktop bridge over stdio and discovers the same
 Validation is at the config/transport level; it does not claim the four GUI/CLI applications were exercised end to end.
 The Standby server may start while connecting; its small platform usage is separate from board search fees.
 
-## IIMJobs Glama health diagnosis (2026-11-06)
-
-[Glama's IIMJobs connector](https://glama.ai/mcp/connectors/io.github.datadmon/iimjobs-jobs-scraper) is a mirror of
-[`io.github.datadmon/iimjobs-jobs-scraper`](../iimjobs-jobs-scraper/server.json), whose endpoint is
-`https://mcp.apify.com/?tools=data_daemon/iimjobs-jobs-scraper`. Both remote routes require the same Bearer header.
-Unauthenticated initialization returned **401**; the same request with a valid header returned **200**, and authenticated
-`tools/list` returned the IIMJobs tool plus Apify run/storage helpers. No scraper call was needed.
-
-Glama reports that the last two health checks failed and says a separate test profile supplies credentials for health
-checks and tool discovery. Its page directs the owner to claim the connector and set **Admin → Test Profile**.
-This supports an authentication barrier as the likely cause; we cannot inspect Glama's private test profile, logs,
-probe cadence or exact RPC sequence, so the evidence does not prove which credential Glama used or that its badge is fixed.
-The existing manifest already marked Authorization required/secret; the updated description and README make this explicit.
-The safe next step is an owner-controlled, suitably limited test credential after reviewing permissions/cost controls.
-Never paste an unrestricted account token into a public manifest or hand it to a directory just to turn a badge green.
-No account was created, no credential was supplied to Glama, and no message was sent to Glama.
-
-Sources: [Glama connector/test-profile notice](https://glama.ai/mcp/connectors/io.github.datadmon/iimjobs-jobs-scraper),
-[Apify MCP authentication](https://docs.apify.com/platform/integrations/mcp),
+Sources: [Apify MCP server](https://docs.apify.com/mcp),
 [Claude Code MCP config](https://code.claude.com/docs/en/mcp),
 [Cursor MCP config](https://cursor.com/docs/context/mcp),
 [Gemini MCP config](https://geminicli.com/docs/tools/mcp-server/),

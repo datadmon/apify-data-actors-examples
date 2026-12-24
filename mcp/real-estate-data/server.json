@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.datadmon/real-estate-data",
+  "description": "Property listings in 9 countries, Dubai and Abu Dhabi registers, US auctions. $0.50-$5 per 1k rows",
+  "title": "Real Estate Data (Apify) - property listings, registered sales and county auctions",
+  "repository": {
+    "url": "https://github.com/datadmon/apify-data-actors-examples",
+    "source": "github",
+    "subfolder": "mcp/real-estate-data"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://github.com/datadmon/apify-data-actors-examples/tree/main/mcp/real-estate-data",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=data_daemon/dubai-property-transactions,data_daemon/dubai-rent-contracts,data_daemon/dubai-real-estate-projects,data_daemon/abu-dhabi-property-transactions,data_daemon/idealista-scraper,data_daemon/fotocasa-property-scraper,data_daemon/immobilienscout24-property-scraper,data_daemon/bienici-scraper,data_daemon/otodom-storia-imovirtual-scraper,data_daemon/zap-imoveis-vivareal-scraper,data_daemon/magicbricks-property-scraper,data_daemon/realforeclose-realtaxdeed-auctions",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Required: Bearer <APIFY_TOKEN> from https://console.apify.com/settings/integrations; include the Bearer prefix.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

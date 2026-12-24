@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Daemon Data Actors for Apify",
+  "description": "Examples, input fields, prices and MCP addresses for 49 web data Actors on Apify: property listings and property registers, Indian job boards, company career sites, NSE and BSE filings, IPO data, insolvency notices, tenders, import records and transcripts.",
+  "excludeFolders": ["assets", "n8n", "skills"],
+  "rules": [
+    "Input field names differ between Actors (maxResults, maxItems, maxJobs). Check the current input schema first: GET https://api.apify.com/v2/acts/data_daemon~<name>/builds/default",
+    "Runs are charged per row in the Apify account that starts them. Set a row limit in the input. AGENTS.md section 1.1 lists the price of every Actor.",
+    "With apify-client 3 or newer for Python, read run.default_dataset_id from the result of .call(). run[\"defaultDatasetId\"] is the form of older versions.",
+    "The run-sync-get-dataset-items endpoint waits at most 300 seconds. For larger jobs start a run, poll its status, then read the dataset.",
+    "The Dubai and Abu Dhabi registers hold registered prices. The listing portals hold asking prices. Keep the two apart in calculations."
+  ]
+}

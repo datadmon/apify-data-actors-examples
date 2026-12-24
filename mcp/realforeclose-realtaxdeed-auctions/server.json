@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.datadmon/realforeclose-realtaxdeed-auctions",
+  "description": "US county foreclosure and tax deed auctions as JSON (FL, OH, CO, AZ, NJ): bids, status. $5/1k",
+  "title": "RealForeclose & RealTaxDeed Auctions (Apify) - US county auction calendar and results",
+  "repository": {
+    "url": "https://github.com/datadmon/apify-data-actors-examples",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/data_daemon/realforeclose-realtaxdeed-auctions",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=data_daemon/realforeclose-realtaxdeed-auctions",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Required: Bearer <APIFY_TOKEN> from https://console.apify.com/settings/integrations; include the Bearer prefix.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

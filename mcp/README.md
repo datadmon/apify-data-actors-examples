@@ -1,43 +1,40 @@
-# MCP Registry entries, one per actor
+# MCP addresses and registry entries
 
-Each folder holds a `server.json` for the [official MCP Registry](https://registry.modelcontextprotocol.io/). The entry is a *remote-only* server: it points at Apify's hosted MCP server filtered to a single actor, for example `https://mcp.apify.com/?tools=data_daemon/iimjobs-jobs-scraper`. These are discovery pointers, not new hosting. India Jobs MCP is the exception: its manifest points directly to its five-tool Standby MCP endpoint; connections consume platform usage.
+Every folder holds the `server.json` of one entry in the [official MCP Registry](https://registry.modelcontextprotocol.io/), under the names `io.github.datadmon/*`. An entry is a pointer to a remote server; nothing is installed.
 
-Any MCP client that reads the registry (Glama imports it automatically, PulseMCP imports when it reopens submissions) can then find, for example, "IIMJobs Jobs Scraper (Apify)" and connect with an Apify API token in the `Authorization: Bearer <token>` header. A free token is at https://console.apify.com/account/integrations.
+| Kind | Entries | Address |
+|---|---|---|
+| One Actor | 48 | `https://mcp.apify.com/?tools=data_daemon/<name>` |
+| A theme | [Real estate data](real-estate-data/README.md) (12 Actors), [India filings and IPO data](india-filings-ipo-data/README.md) (4 Actors) | the same server with several names after `tools=` |
+| Our own server | [India Jobs MCP](india-jobs-mcp/README.md), five tools over ten Indian job boards | `https://data-daemon--india-jobs-mcp.apify.actor/mcp` |
 
-## Use one directly (no registry needed)
+## Connect
 
-Claude Desktop / Cursor / VS Code: add a remote MCP server with the URL from the `server.json` and the `Authorization` header. The same URL works for several actors at once: `https://mcp.apify.com/?tools=data_daemon/iimjobs-jobs-scraper,data_daemon/hirist-jobs-scraper`.
+The address is in the `server.json`, under `remotes`. Add it to your client as a remote MCP server (Streamable HTTP). Sign in with OAuth, or send `Authorization: Bearer <APIFY_TOKEN>` with a token from [Apify Console](https://console.apify.com/settings/integrations). India Jobs MCP needs the header.
 
-## India Jobs MCP and authenticated discovery
+You can put any list of our Actors into one address, separated by commas:
 
-[Tested Claude Desktop/Code, Cursor and Gemini CLI snippets](india-jobs-mcp/README.md) include a protocol checker and
-the IIMJobs Glama diagnosis. Both the direct Standby endpoint and filtered Apify MCP Actor tools require a user's token
-even for initialization/tool discovery. An anonymous 401 does not establish a scraper outage.
-
-## Publish the six R1 candidates (repository owner only)
-
-The namespace `io.github.datadmon/*` requires GitHub device login as `datadmon`. The script validates the three new
-entries (India Jobs MCP, India Jobs Feed, Naukri) and three updated descriptions (IIMJobs, IPO, Gazette), authenticates once,
-publishes immediately, and verifies each exact name/version/endpoint through the Registry API. Existing matching versions
-are skipped. It does not publish every generated draft folder. Since 8 December 2026 the target list also holds eight
-entries whose description changed: the new prices of Abu Dhabi, Dubai DLD, Dubai rent contracts, Hirist, NSE,
-OnlineJobs.ph and Oracle, and the SpyFu wording.
-
-From the Daemon Data workspace on Windows:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\examples-repo\mcp\publish-reach.ps1
+```text
+https://mcp.apify.com/?tools=data_daemon/iimjobs-jobs-scraper,data_daemon/hirist-jobs-scraper
 ```
 
-This single owner command uses the prepared workspace virtual environment. Enter the printed device code at
-GitHub's device login page as `datadmon`. Registry JWTs expire quickly; the script publishes in the same session.
-Standalone users can `pip install jsonschema` and place `mcp-publisher` on PATH (or pass `-Publisher <binary-path>`).
-Use `-ValidateOnly` for an uncharged, unpublished validation; `-UseExistingLogin` skips device login if already authorized.
+Each Actor becomes a tool named `data_daemon--<name>`. Apify adds four tools for reading results: `get-actor-run`, `get-dataset-items`, `get-key-value-store-record` and `abort-actor-run`. The pages of the themes and of India Jobs MCP have copy-and-paste setup for Claude Code, Codex, Claude Desktop and other clients.
 
-The checked-in binary advertises `validate` in help but returns `Unknown command: validate`; `validate_manifests.py`
-therefore validates against the official JSON schema. Publishing needs the owner: the saved Registry JWT returned HTTP 401
-(`Invalid or expired Registry JWT token`) on November 6, so no new entry was published in this implementation session.
+Listing the tools needs a token but costs nothing on `mcp.apify.com`. Every search starts a run in your own Apify account and is charged there. An answer of 401 without a token is normal.
 
-Check the namespace: [Registry API](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.datadmon&limit=100).
-The per-actor manifests are generated by `scripts/build_examples_repo.py` in the publisher workspace. Bump `version`
-before publishing a changed entry; Registry versions are immutable.
+## For the maintainer: publish entries
+
+The files are generated by `scripts/build_examples_repo.py` in the publisher workspace. A published version cannot be changed. Raise the number in `MCP_VERSIONS` there when a text or an address changes.
+
+`python validate_manifests.py` checks every `server.json` here against the registry's JSON schema of 11 December 2025, the current release on 24 December 2026 (`pip install jsonschema`).
+
+From the publisher workspace on Windows:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\mcp-publisher\publish-all.ps1 -ListOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\mcp-publisher\publish-all.ps1
+```
+
+The first command lists the entries whose version is not in the registry yet. The second asks for a GitHub device login as `datadmon`, publishes them and reads each one back. The login token of the registry expires within minutes. [`publish-reach.ps1`](publish-reach.ps1) does the same from this folder with a `mcp-publisher` on the PATH.
+
+Check the result: [registry entries of this namespace](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datadmon&limit=100&version=latest).

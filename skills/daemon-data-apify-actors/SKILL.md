@@ -1,22 +1,22 @@
 ---
 name: daemon-data-apify-actors
-description: "Get structured data from data_daemon on Apify. This guide covers Indian job boards (Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, a ten-board feed and an MCP server), company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Oracle Recruiting Cloud), Jobgether, Welcome to the Jungle, Get on Board, Gupy and OnlineJobs.ph jobs, NSE and BSE filings, Indian IPO GMP and subscription, Tickertape fundamentals, HKEX filings and CCASS, Indian MCA company data and new registrations, US import records, UK Gazette insolvency notices, Saudi Etimad tenders, Dubai and Abu Dhabi property registers, Indian and Brazilian property listings, Luma events, podcast transcripts, Instagram Reels, TikTok and Facebook video transcripts, company domain lookup, ChatGPT product feeds and a Python/DuckDB code step. Use when the user asks to scrape, export, monitor or count these sources, wants a daily only-new feed, or needs the rows as JSON, CSV or Excel."
+description: "Get structured data from data_daemon on Apify: Indian job boards (Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, a ten-board feed and MCP server), company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Oracle Recruiting Cloud), Jobgether, Welcome to the Jungle, Get on Board, Gupy and OnlineJobs.ph jobs, NSE and BSE filings, Indian IPO GMP and subscription, Tickertape fundamentals, HKEX filings, Indian MCA company data and new registrations, US import records, UK Gazette insolvency, Saudi Etimad tenders, Dubai and Abu Dhabi property registers, property listings (Idealista, Fotocasa, ImmoScout24, Bien'ici, Otodom, Storia, Imovirtual, Magicbricks, Zap Imóveis), US county foreclosure auctions, Luma events, podcast transcripts, Instagram Reels, TikTok and Facebook video transcripts, ElevenLabs speech, company domains, ChatGPT product feeds, Python/DuckDB code. Use when the user wants to export, monitor or count these sources, or a daily only-new feed."
 author: Daemon Data
 author_url: https://apify.com/data_daemon
 license: MIT
 metadata:
-  version: "2.1"
+  version: "2.2"
   category: data-extraction
-  keywords: "apify, naukri, iimjobs, hirist, foundit, instahyre, shine, cutshort, apna, workindia, unstop, india-jobs, mcp, workday, greenhouse, lever, ashby, oracle-hcm, jobgether, welcome-to-the-jungle, getonbrd, gupy, onlinejobs-ph, nse, bse, ipo-gmp, tickertape, hkex, ccass, mca, cin, importyeti, uk-gazette, insolvency, etimad, dubai-land-department, ejari, abu-dhabi, magicbricks, zap-imoveis, luma, podcast-transcript, instagram-reels-transcript, tiktok-transcript, company-domain, chatgpt-product-feed, python, duckdb"
+  keywords: "apify, naukri, iimjobs, hirist, foundit, instahyre, shine, cutshort, apna, workindia, unstop, india-jobs, mcp, workday, greenhouse, lever, ashby, oracle-hcm, jobgether, welcome-to-the-jungle, getonbrd, gupy, onlinejobs-ph, nse, bse, ipo-gmp, tickertape, hkex, ccass, mca, cin, importyeti, uk-gazette, insolvency, etimad, dubai-land-department, ejari, abu-dhabi, idealista, fotocasa, immobilienscout24, bienici, otodom, storia, imovirtual, magicbricks, zap-imoveis, realforeclose, realtaxdeed, luma, podcast-transcript, instagram-reels-transcript, tiktok-transcript, elevenlabs, text-to-speech, company-domain, chatgpt-product-feed, python, duckdb"
 ---
 
 # Daemon Data Actors on Apify
 
 Disclosure: the author of this skill publishes the Actors it routes to (`data_daemon/*` on Apify Store). They are pay-per-event; no referral parameters are used.
 
-The [agent guide](../../AGENTS.md) covers the same 42 Actors and includes input and output fields. Check [Apify Store](https://apify.com/data_daemon) for the full catalog.
+The [agent guide](../../AGENTS.md) covers the same 49 Actors and includes input and output fields. Check [Apify Store](https://apify.com/data_daemon) for the full catalog.
 
-**Prices** below were read from each Actor's live pricing on 2026-12-08. They are the list prices on Apify's Free and Starter plans; Scale plans pay 15% less and Business plans and above 30% less. "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. The Actor's Store page always shows the price for the user's plan. Rows that filters, only-new mode or skip lists leave out are not charged.
+**Prices** below were read from each Actor's live pricing on 2026-12-24. They are the list prices on Apify's Free and Starter plans; Scale plans pay 15% less and Business plans and above 30% less (Idealista and the ElevenLabs voice list cost the same on every plan). "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. The Actor's Store page always shows the price for the user's plan. Rows that filters, only-new mode or skip lists leave out are not charged.
 
 ## Which Actor
 
@@ -80,6 +80,12 @@ The [agent guide](../../AGENTS.md) covers the same 42 Actors and includes input 
 | Abu Dhabi property sales from ADREC market data since 2019 | `data_daemon/abu-dhabi-property-transactions` | $0.002 per sale (since 2026-11-29) | Mortgages, gifts, leases or rents; buyer or seller names |
 | Indian property listings on Magicbricks: price, price per sq ft, BHK, locality, project | `data_daemon/magicbricks-property-scraper` | $0.001 per listing + $0.001 start | Owner or agent phone numbers; registered sale prices |
 | Brazilian property listings on Zap Imóveis and VivaReal: price, condo fee, IPTU, area, coordinates | `data_daemon/zap-imoveis-vivareal-scraper` | $0.001 per listing + $0.001 start | Registered sale prices (listings carry asking prices) |
+| Idealista listings in Spain, Italy and Portugal: price, price cuts, area, rooms, floor, coordinates, agency or private owner | `data_daemon/idealista-scraper` | $0.0005 per listing, or $0.001 with bathrooms, condition and other features (`includeFeatures`), + $0.001 start; the same on every plan | Phone numbers and names of private owners; sold prices; the address of a single listing |
+| Fotocasa listings in Spain: price, price cuts, area, bedrooms, address, coordinates, full description | `data_daemon/fotocasa-property-scraper` | $0.001 per listing, or $0.002 with `includeDetails`, + $0.001 start | Phone numbers and names of private owners; sold prices; the address of a single listing |
+| ImmoScout24 listings in Germany: price or cold rent, area, rooms, address, coordinates; warm rent, deposit and energy data with details | `data_daemon/immobilienscout24-property-scraper` | $0.001 per listing, or $0.002 with `includeDetails`, + $0.001 start | Austria and Switzerland; names of private advertisers and phone numbers; sold prices |
+| Bien'ici listings in France: price or rent, fees, area, rooms, energy class (DPE), description, coordinates, agency | `data_daemon/bienici-scraper` | $0.0015 per listing, details included, + $0.001 start | Phone numbers and e-mail addresses; sold prices; the address of a single listing |
+| Listings from Otodom (Poland), Storia (Romania) and Imovirtual (Portugal) in one schema: price, price per sqm, area, rooms, floor, address, agency, dates | `data_daemon/otodom-storia-imovirtual-scraper` | $0.001 per listing, or $0.002 with `includeDetails` (description, coordinates, year built), + $0.001 start | Several portals in one run (one `portal` per run); names of private owners and phone numbers; sold prices |
+| US county foreclosure, tax deed and Ohio sheriff sale auctions on the RealForeclose and RealTaxDeed platform (183 county sites in FL, OH, CO, AZ, NJ): sale day, case number, address, opening bid, status, sold amount | `data_daemon/realforeclose-realtaxdeed-auctions` | $0.005 per row; free quote with `estimateOnly` | Counties outside those 183 sites; placing bids; title or lien research |
 
 ### Events, media and tools
 
@@ -90,6 +96,7 @@ The [agent guide](../../AGENTS.md) covers the same 42 Actors and includes input 
 | Transcripts of public Instagram Reels, TikTok and Facebook videos from links or an Apify scraper dataset (Instagram Reel Scraper, TikTok and Facebook scrapers): text, timestamped segments, SRT, opening hook, post metadata | `data_daemon/reels-transcript-api` | $0.004 per audio minute (fast model), $0.008 (accurate model); + $0.001 start; no-speech, music and failed links free | YouTube links, private posts and stories (returned with an error, not charged); text shown on screen |
 | SpyFu's SEO and Google Ads estimates for a list of domains: organic keywords, clicks and value, paid keywords, estimated monthly ad budget, competitors; monthly history and top keywords in the full report | `data_daemon/spyfu-seo-ppc-scraper` | $0.003 per domain with data (overview), $0.006 (full report); + $0.001 start; domains without data free | Keyword research by keyword, backlinks, or more than five keywords or competitors per domain |
 | A ChatGPT Business Hub product feed (CSV / JSONL) from a Google Merchant feed, WooCommerce store, sitemap or product pages, checked against the spec | `data_daemon/chatgpt-product-feed-generator` | $0.001 per product row | Uploading the feed (the user uploads the file); Shopify storefront JSON (pass the store's Google Shopping feed or sitemap) |
+| ElevenLabs text to speech with the user's own ElevenLabs API key: one MP3 per text, batch or dataset row; search in the Voice Library without a key | `data_daemon/elevenlabs-text-to-speech-api` | $0.002 per 1,000 characters; $0.0005 per voice listed; + $0.001 start; ElevenLabs bills its own credits separately | Speech without an ElevenLabs key (only the voice search works without one); speech to text (use the transcript Actors) |
 | Run Python (pandas) or DuckDB SQL on rows from the request or an Apify Dataset; post-process another Actor's results | `data_daemon/python-code-runner` | $0.002 per run incl. the first 10 s; $0.002 per further 10 s per GB; + $0.001 start | Jobs over 15 minutes, GPU work, code that needs the run's Apify token (withheld on purpose) |
 
 If the request fits none of these, say so instead of picking the nearest Actor.
@@ -99,13 +106,13 @@ If the request fits none of these, say so instead of picking the nearest Actor.
 1. **Pick the Actor** from the tables. For a company careers page, look at the URL: `oraclecloud.com/hcmUI/CandidateExperience` goes to the Oracle Actor; Workday, Greenhouse, Lever, Ashby and SmartRecruiters URLs go to Career Site Jobs API. Other platforms are not covered.
 2. **Read the live input schema** before building the input (field names, enums and defaults can change):
    `GET https://api.apify.com/v2/acts/data_daemon~<name>/builds/default` → `data.inputSchema` (JSON string), or `apify actors info data_daemon/<name> --input`.
-3. **Estimate cost and apply a cap.** Count start units and variable events, including paid details, profile lookups and transcript minutes. Examples include Gazette linked data, Etimad details, IPO details, Tickertape profiles, ImportYeti profiles and the accurate transcript model. Check the current Store rate and the applicable row limit. State the estimate when it is above about $1. For IIMJobs and Hirist, `allJobs` ignores `maxJobsPerQuery`. Use a positive `maxJobs` and set the platform spending cap. An explicit IIMJobs whole-board date range can reach 10,000 jobs, $50 plus the start charge at list price. For Dubai and Abu Dhabi sale exports, preview the cost with `estimateOnly: true` first.
+3. **Estimate cost and apply a cap.** Count start units and variable events, including paid details, profile lookups and transcript minutes. Examples include Gazette linked data, Etimad details, IPO details, Tickertape profiles, ImportYeti profiles and the accurate transcript model. Check the current Store rate and the applicable row limit. State the estimate when it is above about $1. For IIMJobs and Hirist, `allJobs` ignores `maxJobsPerQuery`. Use a positive `maxJobs` and set the platform spending cap. An explicit IIMJobs whole-board date range can reach 10,000 jobs, $50 plus the start charge at list price. For Dubai transactions, Dubai rents, Abu Dhabi sales, US county auctions, NSE filings and Etimad tenders, preview the rows and the cost with `estimateOnly: true` first; that run charges nothing.
 4. **Run**:
    ```bash
    curl -sS -X POST "https://api.apify.com/v2/acts/data_daemon~<name>/run-sync-get-dataset-items?clean=1" \
      -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" -d '<input json>'
    ```
-   `&format=csv&fields=a,b.c` for CSV; the call waits up to 300 s. For bigger runs: `POST /v2/acts/data_daemon~<name>/runs`, poll `GET /v2/actor-runs/{runId}`, read `GET /v2/datasets/{datasetId}/items`. Via Apify's MCP server: `https://mcp.apify.com?tools=data_daemon/<name>` with `Authorization: Bearer <token>`.
+   `&format=csv&fields=a,b.c` for CSV; the call waits up to 300 s. For bigger runs: `POST /v2/acts/data_daemon~<name>/runs`, poll `GET /v2/actor-runs/{runId}`, read `GET /v2/datasets/{datasetId}/items`. Via Apify's MCP server: `https://mcp.apify.com/?tools=data_daemon/<name>` with `Authorization: Bearer <token>`; for a theme use the [real estate](../../mcp/real-estate-data/README.md) or the [India filings and IPO](../../mcp/india-filings-ipo-data/README.md) address.
 5. **Validate the results.** Check run status, early stops and source warnings before treating an empty response as an empty market. Match jobs by board and job ID. Preserve distinct property rows. A Dubai `transactionNumber` can repeat across sales, and multiple Abu Dhabi sales can have identical public fields. Use `transactionGroup: "sales"` for Dubai sold prices, use non-overlapping date ranges and keep the original row position within each file. See the [UAE example](../../examples/uae-property-sales/). Check locations and sources against the request. Report sample sizes and the count of disclosed salaries. Leave hidden salaries blank.
 
 Two Actors also answer without a run:
@@ -116,15 +123,15 @@ Two Actors also answer without a run:
 
 Only-new mode uses delivery history in the user’s account. A skipped record incurs no result charge. A start charge can still apply. Keep runs sequential within a history. For IIMJobs and Hirist, a three-day overlap captures postings added after the previous morning’s search. On OnlineJobs.ph check the reported coverage window before assuming a daily search covered the full day. After a timeout, check the existing dataset and any IDs missing from history before retrying. Look up the appropriate switch below.
 
-- `onlyNewSinceLastRun`: Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, India Jobs Feed, Career Site Jobs API, Oracle, Jobgether, Welcome to the Jungle, Gupy, OnlineJobs.ph, Luma, Gazette, ImportYeti, Magicbricks, Zap Imóveis, new company registrations, podcast transcripts.
+- `onlyNewSinceLastRun`: Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, India Jobs Feed, Career Site Jobs API, Oracle, Jobgether, Welcome to the Jungle, Gupy, OnlineJobs.ph, Luma, Gazette, ImportYeti, Magicbricks, Zap Imóveis, Idealista, Fotocasa, ImmoScout24, Bien'ici, Otodom/Storia/Imovirtual, new company registrations, podcast transcripts.
 - `onlyNew`: NSE, BSE, HKEX, Etimad, Dubai transactions, Dubai rent contracts, Dubai projects, Abu Dhabi, Get on Board, Reels transcripts.
 - `onlyChanged`: India Company Data (watchlist mode).
 
-Explicit exclusions: `skipJobIds` (Naukri, IIMJobs, Hirist, foundit, Instahyre, Apna, Shine, Oracle, Career Site Jobs API, Jobgether, Welcome to the Jungle), `skipIds` (Cutshort, Unstop, WorkIndia, Gupy, OnlineJobs.ph, Get on Board, ImportYeti, Magicbricks, Zap Imóveis, new company registrations), `skipEventIds` (Luma). Ready scripts in this repository: `examples/only-new-jobs/` (Python, Node) and `n8n/iimjobs-new-jobs-to-google-sheets-and-slack.json`. Do not run two copies of the same feed at once.
+Explicit exclusions: `skipJobIds` (Naukri, IIMJobs, Hirist, foundit, Instahyre, Apna, Shine, Oracle, Career Site Jobs API, Jobgether, Welcome to the Jungle), `skipIds` (Cutshort, Unstop, WorkIndia, Gupy, OnlineJobs.ph, Get on Board, ImportYeti, Magicbricks, Zap Imóveis, Idealista, Fotocasa, ImmoScout24, Bien'ici, Otodom/Storia/Imovirtual, new company registrations), `skipEventIds` (Luma). Ready scripts in this repository: `examples/only-new-jobs/` (Python, Node) and `n8n/iimjobs-new-jobs-to-google-sheets-and-slack.json`. Do not run two copies of the same feed at once.
 
 ## Minimal inputs
 
-The 42 sample inputs were checked against the deployed schemas on 12 December 2026 UTC. The schema check did not start any runs. Check the current build before sending a request.
+The 49 sample inputs were checked against the deployed schemas on 24 December 2026. The schema check did not start any runs. Check the current build before sending a request.
 
 | Actor | Input |
 |---|---|
@@ -164,9 +171,16 @@ The 42 sample inputs were checked against the deployed schemas on 12 December 20
 | `abu-dhabi-property-transactions` | `{"daysBack":30,"maxItems":100}` |
 | `magicbricks-property-scraper` | `{"cities":["Mumbai"],"transactionType":"sale","maxResults":20}` |
 | `zap-imoveis-vivareal-scraper` | `{"locations":["São Paulo, SP"],"business":"sale","maxResults":20}` |
+| `idealista-scraper` | `{"country":"es","transaction":"sale","locations":["Madrid"],"maxResults":20}` |
+| `fotocasa-property-scraper` | `{"transaction":"sale","propertyTypes":["apartment"],"locations":["Madrid"],"maxResults":20}` |
+| `immobilienscout24-property-scraper` | `{"transaction":"rent","propertyTypes":["apartment"],"locations":["Berlin"],"maxResults":20}` |
+| `bienici-scraper` | `{"transaction":"sale","propertyTypes":["apartment"],"locations":["Lyon"],"maxResults":20}` |
+| `otodom-storia-imovirtual-scraper` | `{"portal":"otodom","transaction":"sale","propertyTypes":["apartment"],"locations":["Warszawa"],"maxResults":20}` |
+| `realforeclose-realtaxdeed-auctions` | `{"counties":["Orange FL foreclosure"],"daysBack":0,"daysAhead":7,"status":"upcoming","maxItems":20}` |
 | `luma-events-scraper` | `{"cities":["London"],"maxEvents":20}` |
 | `podcast-transcript-api` | `{"podcasts":["https://podcasts.apple.com/us/podcast/up-first-from-npr/id1222114325"],"episodesPerPodcast":1}` |
 | `reels-transcript-api` | `{"urls":["https://www.instagram.com/reel/DKuRMDEsbYB/"],"maxItems":10}` |
 | `spyfu-seo-ppc-scraper` | `{"domains":["shopify.com","hubspot.com","apify.com"],"mode":"overview","countryCode":"US"}` |
 | `chatgpt-product-feed-generator` | `{"merchantFeedUrls":["https://datadmon.github.io/data/samples/google-merchant-sample-feed.xml"],"maxItems":20}` |
+| `elevenlabs-text-to-speech-api` | `{"voiceSearch":"calm narrator","maxVoices":20}` |
 | `python-code-runner` | `{"rows":[{"category":"a","price":2,"qty":3},{"category":"b","price":5,"qty":1}],"sql":"SELECT category, sum(price * qty) AS total FROM rows GROUP BY category"}` |
