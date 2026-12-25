@@ -1,4 +1,4 @@
-"""Dubai Real Estate Projects (DLD register) - every project registered with the Dubai Land Department: developer, status, declared value, escrow account, % completed, units, area, approval and completion dates; plus the registered-developers list
+"""Dubai Real Estate Projects (DLD register) - the projects on the public register of the Dubai Land Department with a date in the current year: developer, status, declared value, escrow account, % completed, units, area, approval and completion dates; plus the registered-developers list
 Actor: https://apify.com/data_daemon/dubai-real-estate-projects  (id hWi68uNKaalGylgiP)
 Install: pip install "apify-client>=3" (Python 3.11 or newer)   |   Token: https://console.apify.com/settings/integrations
 Plain REST alternative (no SDK): see ../examples/run-sync/run_sync.py

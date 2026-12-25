@@ -26,7 +26,7 @@ Open [Abu Dhabi property transactions](https://apify.com/data_daemon/abu-dhabi-p
 {"fromDate":"2026-12-01","toDate":"2026-12-07","maxItems":10,"estimateOnly":true}
 ```
 
-1. Run each quote and read the status message. The quote saves no sales. Dubai's source covers the current year. For a later year choose a completed week within that year in both inputs.
+1. Run each quote and read the status message. The quote saves no sales. Dubai rows start on 1 January 2026. You can use any completed week since then in both inputs.
 2. For the paid sample, set `estimateOnly` to `false`, keep `maxItems` at 10, and set a maximum charge of $0.05 on each run. At the December 2026 list price of $0.002 per sale, ten results cost $0.02 per market. Check the current quotes before you proceed.
 3. Check the final run messages for errors or early stops. Record the actual row count shown in each dataset. Download **all rows and fields** as JSON or JSON Lines. Name the files `dubai.json` and `abu.json`. If both datasets show ten rows, run
 

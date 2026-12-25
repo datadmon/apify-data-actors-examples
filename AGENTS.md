@@ -321,7 +321,7 @@ https://apify.com/data_daemon/dubai-property-transactions - registered transacti
 
 Use when: sold prices and price per sqm by area/project; off-plan vs ready sales volumes; mortgage registrations; weekly market stats for Dubai; comps for a valuation.
 
-**Before exporting.** The DLD gateway serves the current year. For a sales-only comparison, set `transactionGroup` to `sales`. The default includes mortgages and gifts. First request a quote with `estimateOnly: true` and the same filters. For the export, turn off the quote, cap `maxItems` and set the run’s spending limit. If an older task has the proxy turned off and the gateway refuses the request, restore the managed proxy default. Check the run status before interpreting an empty result.
+**Before exporting.** Rows start on 1 January 2026. The DLD gateway serves the current year only; the Actor also holds a stored copy of 2026. For a sales-only comparison, set `transactionGroup` to `sales`. The default includes mortgages and gifts. First request a quote with `estimateOnly: true` and the same filters. For the export, turn off the quote, cap `maxItems` and set the run’s spending limit. If an older task has the proxy turned off and the gateway refuses the request, restore the managed proxy default. Check the run status before interpreting an empty result.
 
 A Dubai `transactionNumber` can cover several rows. In October 2026, 11,902 sale rows had 11,900 distinct numbers. Keep all rows within a non-overlapping export, including rows with the same number. The [two-market example](examples/uae-property-sales/) maps the fields separately for Dubai and Abu Dhabi and keeps the source row. A source row is meaningful only within its file.
 
