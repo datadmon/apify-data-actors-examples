@@ -1,0 +1,15 @@
+{
+  "stage": "awarded",
+  "publishedWithin": "any",
+  "fromDate": "2023-01-01",
+  "toDate": "2023-12-31",
+  "agencies": [
+    "016002000000",
+    "162000000000"
+  ],
+  "includeDetails": true,
+  "onlyNew": true,
+  "stateName": "awards-2023-016002000000-162000000000",
+  "maxItems": 5,
+  "estimateOnly": true
+}

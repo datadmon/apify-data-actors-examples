@@ -187,6 +187,10 @@ Open `my-export/items.jsonl` or `stopped-export/partial.jsonl` as UTF-8, one JSO
 
 [Load NSE exports into SQLite](examples/nse-filings/) and compare two filings for the same company and quarter. The offline Python example checks a saved cost estimate, streams JSON Lines, ignores repeat rows and keeps distinct versions. Includes four real sample rows. A separate [date range client](examples/nse-filings/#order-a-date-range-with-a-total-limit) checks a total spending limit and recovers interrupted downloads.
 
+## Compare Saudi government bids and awards
+
+[Find suppliers with multiple awards from the same agency](examples/etimad-awards/). This offline Python example combines Etimad JSON or JSON Lines exports into five CSVs. It keeps bids separate from winning amounts, excludes conflicting copies and shows which tenders have no named winner. Try four fictional tenders without an account or start with a free [five-tender quote](examples/etimad-awards/quote.json).
+
 ## Schedule it: only new jobs, every morning
 
 [Python and Node examples for new jobs](examples/only-new-jobs/) cover IIMJobs, Hirist, Foundit and Instahyre. They check the live input schema and send supported history or exclusion fields before billing. Each also keeps a local list of job IDs. For a daily IIMJobs or Hirist search, use overlapping dates such as `--days 3` to catch jobs posted after yesterday’s run. `--max-usd` sets the run budget.

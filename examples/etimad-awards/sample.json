@@ -1,0 +1,106 @@
+[
+  {
+    "agency": "Example agency A",
+    "statusId": 15,
+    "statusEn": "Award approved",
+    "hasDetails": true,
+    "tenderId": 9001,
+    "referenceNumber": "0001",
+    "publishedDate": "2023-06-22",
+    "name": "Parts",
+    "bidders": [
+      {
+        "supplier": "Example Supplier A",
+        "offerSar": 100,
+        "technicalResult": "مطابق"
+      },
+      {
+        "supplier": "Example Supplier B",
+        "offerSar": 90,
+        "technicalResult": "غير مطابق"
+      }
+    ],
+    "biddersCount": 2,
+    "awardedSuppliers": [
+      {
+        "supplier": "Example Supplier A",
+        "offerSar": 100,
+        "awardSar": 100
+      }
+    ],
+    "awardTotalSar": 100
+  },
+  {
+    "agency": "Example agency A",
+    "statusId": 15,
+    "statusEn": "Award approved",
+    "hasDetails": true,
+    "tenderId": 9002,
+    "referenceNumber": "0002",
+    "publishedDate": "2023-08-02",
+    "name": "Two lots",
+    "bidders": [
+      {
+        "supplier": "Example Supplier A",
+        "offerSar": 60,
+        "technicalResult": "مطابق"
+      },
+      {
+        "supplier": "Example Supplier C",
+        "offerSar": 40,
+        "technicalResult": "مطابق"
+      }
+    ],
+    "biddersCount": 2,
+    "awardedSuppliers": [
+      {
+        "supplier": "Example Supplier A",
+        "offerSar": 60,
+        "awardSar": 60
+      },
+      {
+        "supplier": "Example Supplier C",
+        "offerSar": 40,
+        "awardSar": 40
+      }
+    ],
+    "awardTotalSar": 100
+  },
+  {
+    "agency": "Example agency A",
+    "statusId": 15,
+    "statusEn": "Award approved",
+    "hasDetails": true,
+    "tenderId": 9003,
+    "referenceNumber": "0003",
+    "publishedDate": "2023-09-05",
+    "name": "Partial disclosure",
+    "bidders": [
+      {
+        "supplier": "Example Supplier A",
+        "offerSar": 90,
+        "technicalResult": "مطابق"
+      }
+    ],
+    "biddersCount": 1,
+    "awardAnnounced": false
+  },
+  {
+    "agency": "Example agency B",
+    "statusId": 15,
+    "statusEn": "Award approved",
+    "hasDetails": true,
+    "tenderId": 9004,
+    "referenceNumber": "0004",
+    "publishedDate": "2023-10-12",
+    "name": "Only the award is visible",
+    "awardedSuppliers": [
+      {
+        "supplier": "Example Supplier B",
+        "offerSar": 12.34,
+        "awardSar": 12.34
+      }
+    ],
+    "awardTotalSar": 12.34
+  }
+]

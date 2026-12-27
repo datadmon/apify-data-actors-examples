@@ -582,6 +582,8 @@ LinkedIn, Indeed, Glassdoor; career-site platforms other than Workday, Greenhous
 
 ## 5. Examples in this repository
 
+For Saudi procurement, [compare Etimad awards](examples/etimad-awards/) from local full JSON or JSON Lines exports. The [quote input](examples/etimad-awards/quote.json) uses `{"stage":"awarded","includeDetails":true,"estimateOnly":true}` with a five-tender cap. Check the quoted maximum before any paid export. Reopen an existing order with its run ID. Keep one watchlist for sequential batches. Review conflicting IDs and missing winners before interpreting repeated agency and supplier names.
+
 For NSE announcements and financial results, [the local SQLite example](examples/nse-filings/) checks a downloaded `ESTIMATE` before an order and imports JSON or JSON Lines. Keep the filing ID, reporting period and standalone or consolidated basis. Inspect multiple versions before aggregating. The demo runs without a token or a network request. The separate `nse_history.py` client offers an offline preview and a free count. Only use `buy` with explicit approval for the full order. Use `collect` in the same folder for recovery.
 
 `python/<actor>.py` and `node/<actor>.mjs` (apify-client SDK), `examples/run-sync/` (plain REST, sync and async, stdlib/no-deps), `examples/only-new-jobs/` (scheduled de-duplicated jobs feed), `n8n/` (schedule → HTTP → Google Sheets/Slack workflows), `mcp/` (registry entries and client setup), `skills/daemon-data-apify-actors/SKILL.md` (this catalog as an agent skill). Every Actor also has a documentation page at `https://datadmon.github.io/actors/<name>/`.
