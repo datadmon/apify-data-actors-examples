@@ -108,6 +108,10 @@ curl -sS -X POST "https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper
 
 [Combine Dubai and Abu Dhabi sales in one CSV](examples/uae-property-sales/) with Python 3.10+. Try it offline with the sample files. The example removes mortgages and gifts, keeps each sale, and labels how the two sources report dates and floor area.
 
+## Search NSE filings and quarterly results
+
+[Load NSE exports into SQLite](examples/nse-filings/) and compare two filings for the same company and quarter. The offline Python example checks a saved cost estimate, streams JSON Lines, ignores repeat rows and keeps distinct versions. Includes four real sample rows. A separate [date range client](examples/nse-filings/#order-a-date-range-with-a-total-limit) checks a total spending limit and recovers interrupted downloads.
+
 ## Schedule it: only new jobs, every morning
 
 [Python and Node examples for new jobs](examples/only-new-jobs/) cover IIMJobs, Hirist, Foundit and Instahyre. They check the live input schema and send supported history or exclusion fields before billing. Each also keeps a local list of job IDs. For a daily IIMJobs or Hirist search, use overlapping dates such as `--days 3` to catch jobs posted after yesterday’s run. `--max-usd` sets the run budget.
