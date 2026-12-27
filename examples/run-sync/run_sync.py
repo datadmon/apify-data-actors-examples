@@ -3,12 +3,14 @@
     python run_sync.py data_daemon/iimjobs-jobs-scraper '{"queries":["product manager"],"postedWithinDays":7,"maxJobs":20}' --buy 0.11
     python run_sync.py data_daemon/india-ipo-tracker '{"reports":["currentIpos"],"maxItems":20}' --buy 0.10 --csv
     python run_sync.py --read RUN_ID
+    python run_sync.py --read-quote RUN_ID
     python run_sync.py --read RUN_ID --save my-export
     python run_sync.py --recover RUN_ID --save stopped-export
 
 Each --buy starts a paid order. Add --async to get a run ID before waiting for JSON.
 Check Runs in Apify Console after a lost reply. Use --read to download the same order as JSON.
 Add --save to resume a large JSONL file in its own folder. Use --recover only for a stopped or failed run.
+Use --read-quote for a completed estimate. It only reads the existing run and quote.
 
 Actor ids (either form works in the URL; a slash in the name becomes a tilde):
     data_daemon/iimjobs-jobs-scraper          fEBnL9mUQr81TGuh4
@@ -41,6 +43,14 @@ import urllib.request
 API = "https://api.apify.com/v2"
 LOST = "Check Runs in Apify Console before paying again. Use --read RUN_ID for the existing order."
 FEEDS = {"data_daemon~india-jobs-feed", "4i5PwMsrMLQ4GCFxH", "data_daemon~india-jobs-mcp", "0mCza1qIWqj6fu3uj"}
+QUOTE_KEYS = {
+    "fSoMCyHMdU0YHp4kk": "ESTIMATE",       # Dubai transactions
+    "sWQ0zNlAEiVGQhnkG": "ESTIMATE",       # Dubai rents
+    "kekPVFHgEf84zp1O2": "ESTIMATE.json",  # Abu Dhabi sales
+    "bz1o67CgrEVmAS16O": "ESTIMATE",       # US county auctions
+    "eSClXUsJuOu5RdzmW": "ESTIMATE",       # NSE filings
+    "exAkYmXl5W8aoBart": "ESTIMATE",       # Saudi Etimad tenders
+}
 
 
 def _url(actor, method, params, max_total_charge_usd):
@@ -108,7 +118,7 @@ def run_sync(actor: str, run_input: dict, fmt: str = "json", fields: list[str] |
     return result
 
 
-def _ended(run_id, poll_secs, recover):
+def _ended(run_id, poll_secs, recover, *, quote=False):
     if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9]{17}", run_id):
         raise ValueError("Use the run ID from Apify Console")
     while True:
@@ -122,6 +132,10 @@ def _ended(run_id, poll_secs, recover):
         if run["status"] not in {"READY", "RUNNING", "ABORTING", "TIMING-OUT"}:
             break
         time.sleep(poll_secs)
+    if quote:
+        if run["status"] != "SUCCEEDED":
+            raise RuntimeError(f"Run {run_id} ended with {run['status']}. Check the quote in Console.")
+        return run
     if run["status"] == "SUCCEEDED":
         if recover:
             raise RuntimeError("This run succeeded. Use --read and check its status message for delivery limits.")
@@ -155,6 +169,29 @@ def _pages(dataset, offset=0, total=None):
             raise RuntimeError("Incomplete or changed dataset. Check the existing order in Console.")
         offset += len(page)
         yield offset, total, page
+
+
+def read_quote(run_id: str, poll_secs: int = 10) -> dict:
+    """Read a prior estimateOnly run. No dataset request or new order."""
+    run = _ended(run_id, poll_secs, False, quote=True)
+    actor = run.get("actId")
+    if not isinstance(actor, str) or actor not in QUOTE_KEYS:
+        raise ValueError("Use a quote run for Dubai sales or rents, Abu Dhabi, US county auctions, NSE or Etimad.")
+    store = run.get("defaultKeyValueStoreId")
+    if not isinstance(store, str) or not re.fullmatch(r"[A-Za-z0-9]{17}", store):
+        raise RuntimeError("No key-value store ID. Check the quote in Console.")
+    key = QUOTE_KEYS[actor]
+    raw, _ = _request(f"{API}/key-value-stores/{store}/records/{key}")
+    try:
+        quote = json.loads(raw)
+        stamp = "checkedAt" if key == "ESTIMATE.json" else "countedAt"
+        if not isinstance(quote, dict) or not isinstance(quote.get(stamp), str) or not quote[stamp].strip():
+            raise ValueError
+    except (UnicodeError, ValueError):
+        raise RuntimeError(f"Unexpected {key} record. Check the quote run in Console.") from None
+    if quote.get("complete") is False or quote.get("available") is False:
+        print("Incomplete or unavailable quote. Check the warnings before ordering.", file=sys.stderr)
+    return quote
 
 
 def read_run(run_id: str, poll_secs: int = 10) -> list[dict]:
@@ -328,12 +365,19 @@ def main():
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--buy", metavar="USD_LIMIT")
     action.add_argument("--read", metavar="RUN_ID")
+    action.add_argument("--read-quote", metavar="RUN_ID")
     action.add_argument("--recover", metavar="RUN_ID")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--save", metavar="FOLDER", help="Save JSONL in a dedicated folder with a resumable download receipt")
     mode.add_argument("--async", dest="background", action="store_true")
     mode.add_argument("--csv", action="store_true")
     args = parser.parse_args()
+    if args.read_quote is not None:
+        if args.actor is not None or args.csv or args.background or args.save is not None:
+            parser.error("Use --read-quote RUN_ID by itself for JSON")
+        quote = read_quote(args.read_quote)
+        sys.stdout.buffer.write((json.dumps(quote, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+        return
     if args.save is not None:
         if args.actor is not None or args.buy is not None or not args.save.strip():
             parser.error("Use --save FOLDER only with --read RUN_ID or --recover RUN_ID")

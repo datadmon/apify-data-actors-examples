@@ -80,8 +80,8 @@ The inputs fit the Actors' input schemas of 24 December 2026. We did not run the
 ## Keep the cost in view
 
 - Tell the agent how many rows you want. The field is `maxItems` in all four tools. On NSE and BSE it counts per report; `0` means no limit.
-- The NSE tool takes `"estimateOnly": true`. The run then counts the rows and the cost, and charges nothing.
-- For a feed, NSE and BSE have `onlyNew`. Rows you already received are not charged again.
+- For a free NSE quote set the boolean `"estimateOnly": true` and keep the run ID. A quote writes no dataset rows. Once `get-actor-run` shows success, call `get-key-value-store-record` with that `runId` and `recordKey` set to `ESTIMATE`. Read `value`. Check individual reports, errors, the row cap and price. Counts can be approximate. A missing count leaves the total unknown. [Read a quote without MCP](../../README.md#read-a-quote-before-you-order).
+- NSE and BSE have `onlyNew`. Keep the same saved history and let one run finish before the next begins. Changed filings and older records outside the saved history can appear again. Check the previous dataset before retrying.
 - Apify Console has a monthly limit for your account under Billing > Limits.
 
 The same Actors work without MCP: each has a [Python, Node.js and n8n example](../../README.md#actors) and a [documentation page](https://datadmon.github.io/). Indian company records by CIN and newly registered companies are separate Actors, [`india-company-data`](https://apify.com/data_daemon/india-company-data) and [`india-new-company-registrations`](https://apify.com/data_daemon/india-new-company-registrations). Registry entry: [`server.json`](server.json).

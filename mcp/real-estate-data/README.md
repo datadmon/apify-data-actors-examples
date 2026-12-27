@@ -94,9 +94,10 @@ The inputs fit the Actors' input schemas of 24 December 2026. We did not run the
 
 ## Keep the cost in view
 
-- Tell the agent how many rows you want. The field is `maxResults` for the listing portals and `maxItems` for the registers and the auctions. `0` means no limit.
-- Dubai sales, Dubai rents, Abu Dhabi sales and the US auctions take `"estimateOnly": true`. The run then counts the rows and the cost, and charges nothing.
-- For a daily feed the listing portals have `onlyNewSinceLastRun`, and the Dubai and Abu Dhabi registers have `onlyNew`. Rows you already received are not charged again.
+- Set a positive row limit for a sample. Listing portals use `maxResults`, while registers and auctions use `maxItems`. Check the Actor’s input schema before using zero.
+- For a free quote on Dubai sales, Dubai rents, Abu Dhabi sales or US county auctions, use the exact boolean `"estimateOnly": true`. Keep the run ID. A quote has an empty dataset.
+- Check `get-actor-run` for success. Then call `get-key-value-store-record` with `runId` and `recordKey`. Read the JSON in `value`. Use `ESTIMATE.json` for Abu Dhabi and `ESTIMATE` for the other three. Check the dates, price and any upper bound. A missing site or incomplete count leaves the total unknown. Check any `readyInput` before placing a paid order. [Read a quote without MCP](../../README.md#read-a-quote-before-you-order).
+- The listing portals have `onlyNewSinceLastRun`. Dubai and Abu Dhabi registers have `onlyNew`. Keep the same saved history and let one run finish before the next begins. History limits, changes and interrupted writes can let an old row through again. Check the previous dataset before retrying. A start fee can apply even when there are no new listings.
 - Apify Console has a monthly limit for your account under Billing > Limits.
 
 ## Not in here

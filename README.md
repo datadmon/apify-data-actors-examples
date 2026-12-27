@@ -113,6 +113,29 @@ The examples display the first record and count the dataset. To save every visib
 
 **India Jobs Feed uses `--buy-per-board`** because it starts separately billed board searches. Its default ten boards at `--buy-per-board 0.12` allow up to $1.20 in board charges, plus platform usage for the feed. The limit applies to each board run. Reopen the parent run with `--read RUN_ID`.
 
+### Read a quote before you order
+
+For Dubai transactions, Dubai rents, Abu Dhabi sales, US county auctions, NSE filings and Saudi Etimad tenders, set the JSON field `"estimateOnly": true` on the Actor with the filters you want. Check the spelling and use a boolean. A missing or misspelled switch can start a paid export. For example, this Dubai input asks for a quote for the last seven days of sales.
+
+```json
+{"transactionGroup":"sales","daysBack":7,"estimateOnly":true}
+```
+
+Keep the quote run ID. **An empty dataset is expected.** The result is a separate JSON record in that run’s default key-value store. To print it, set `APIFY_TOKEN` and run either command from the repository root. Both use GET requests only and work without an SDK.
+
+```bash
+python examples/run-sync/run_sync.py --read-quote RUN_ID
+node examples/run-sync/run_sync.mjs --read-quote RUN_ID
+```
+
+In MCP, check the run with `get-actor-run`. Once it succeeds, call `get-key-value-store-record` with the two arguments below, then read `value`. For Abu Dhabi use `ESTIMATE.json` as the record key.
+
+```json
+{"runId":"RUN_ID","recordKey":"ESTIMATE"}
+```
+
+Check the quote date, coverage, warnings, row cap, price and timeout. A missing record or an incomplete count leaves the total unknown. An upper bound can exceed the number of rows delivered. The `readyInput` in a quote can start a **paid** export and may remove the row limit. Review the selection and set the spending limit separately before starting it. For an existing paid order use `--read RUN_ID`.
+
 ## REST: one call in, data out
 
 `run-sync-get-dataset-items` starts the actor, waits (up to 300 s) and returns the dataset items in the response. No SDK needed.
