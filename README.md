@@ -79,25 +79,50 @@ Complete tools you copy with **Use this template**, add an `APIFY_TOKEN` secret,
 | [uk-insolvency-monitor](https://github.com/datadmon/uk-insolvency-monitor) | Alert when a watchlist company appears in The Gazette (winding-up petitions, orders, administrations), matched by Companies House number. |
 | [india-ipo-gmp-tracker](https://github.com/datadmon/india-ipo-gmp-tracker) | Saves published rupee premiums when available. The 27 December check found none. An empty result preserves the CSV. |
 
-## Quick start (SDK)
+## Preview, order and reopen a run
+
+Run any file under `python/` or `node/` without arguments to inspect its exact input offline. No token or SDK is needed for the preview.
 
 ```bash
-pip install "apify-client>=3"   # Python 3.11 or newer; for Node.js: npm i apify-client
-export APIFY_TOKEN=...          # https://console.apify.com/settings/integrations
 python python/india-ipo-tracker.py
 node node/iimjobs-jobs-scraper.mjs
 ```
 
-Since version 3 of the Python client, `.call()` returns an object: read `run.default_dataset_id`. The older form `run["defaultDatasetId"]` stops with a `TypeError` after the run has already started.
+To order, set `APIFY_TOKEN` in your environment using a token from [Apify settings](https://console.apify.com/settings/integrations). Choose one SDK and one example. **Each `--buy` command starts a new paid run.** The number is a spending cap in USD for that run. Smaller caps can give partial results.
+
+```bash
+# Python 3.11+ · current IPOs, up to 20 rows
+python -m pip install "apify-client>=3.6.1,<4"
+python python/india-ipo-tracker.py --buy 0.10
+```
+
+```bash
+# Node.js 22.15+ · IIMJobs, one keyword
+npm install apify-client@3
+node node/iimjobs-jobs-scraper.mjs --buy 0.26
+```
+
+**Keep the run ID.** If the command stops, replace `RUN_ID` below with that ID. If you received no ID, check [Runs](https://console.apify.com/actors/runs) before submitting again. A lost reply can still mean the order started.
+
+```bash
+python python/india-ipo-tracker.py --read RUN_ID
+node node/iimjobs-jobs-scraper.mjs --read RUN_ID
+```
+
+The examples read the existing dataset, display the first record and count all pages. Check the run status message for spending and source limits. If a run failed, inspect any saved rows in Console. To process every record, use the loop in the example.
+
+**India Jobs Feed uses `--buy-per-board`** because it starts separately billed board searches. Its default ten boards at `--buy-per-board 0.12` allow up to $1.20 in board charges, plus platform usage for the feed. The limit applies to each board run. Reopen the parent run with `--read RUN_ID`.
 
 ## REST: one call in, data out
 
 `run-sync-get-dataset-items` starts the actor, waits (up to 300 s) and returns the dataset items in the response. No SDK needed.
 
+The following paid request caps this IIMJobs run at $0.26. If the response times out, check Runs and use the existing run ID with the IIMJobs script above.
+
 ```bash
-curl -sS -X POST "https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper/run-sync-get-dataset-items?clean=1" \
-  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
-  -d '{"queries":["product manager"],"locations":["Bangalore","Mumbai"],"postedWithinDays":7,"maxJobsPerQuery":50}'
+curl --silent --show-error --fail-with-body -X POST "https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper/run-sync-get-dataset-items?clean=1&maxTotalChargeUsd=0.26" \
+  -H "Authorization: Bearer ${APIFY_TOKEN:?Set APIFY_TOKEN}" -H "Content-Type: application/json" \
+  -d '{"queries":["product manager"],"locations":["Bangalore","Mumbai"],"postedWithinDays":7,"maxJobsPerQuery":50,"maxJobs":50}'
 ```
 
 - Add `&format=csv&fields=title,company.name,locations,applicants,postedAt,url` for a CSV with chosen columns (also `xlsx`, `xml`, `rss`).
