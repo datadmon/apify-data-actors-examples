@@ -109,7 +109,7 @@ python python/india-ipo-tracker.py --read RUN_ID
 node node/iimjobs-jobs-scraper.mjs --read RUN_ID
 ```
 
-The examples read the existing dataset, display the first record and count all pages. Check the run status message for spending and source limits. If a run failed, inspect any saved rows in Console. To process every record, use the loop in the example.
+The examples display the first record and count the dataset. To save every visible row from an existing order, use its run ID with the [resumable Python download](#save-a-large-dataset-or-recover-partial-rows). Check the run status message for spending and source limits.
 
 **India Jobs Feed uses `--buy-per-board`** because it starts separately billed board searches. Its default ten boards at `--buy-per-board 0.12` allow up to $1.20 in board charges, plus platform usage for the feed. The limit applies to each board run. Reopen the parent run with `--read RUN_ID`.
 
@@ -138,7 +138,23 @@ node run_sync.mjs data_daemon/india-ipo-tracker '{"reports":["currentIpos"],"max
 
 Every `--buy USD_LIMIT` starts a **new paid run**. After a timeout, check Runs in Console and use `--read RUN_ID` with any of the three scripts. Bash uses Python and the adjacent `run_sync.py` for reads and async orders. A limit can result in a partial delivery. Check the run's status message for details. For India Jobs Feed, use the [per-board example](python/india-jobs-feed.py) to limit child runs.
 
-For large exports, use `--async` with Python or Node. The reader pages through the dataset and skips empty items after counting their positions. It holds the results in memory. For an Excel response, call `run_sync(..., fmt="xlsx")` or `runSync(..., { format: 'xlsx' })` and write the returned bytes or Buffer directly to a file.
+Use `--async` with Python or Node to get a run ID before a long order finishes. Both default readers keep all the rows in memory. For an Excel response, call `run_sync(..., fmt="xlsx")` or `runSync(..., { format: 'xlsx' })` and write the returned bytes or Buffer directly to a file.
+
+### Save a large dataset or recover partial rows
+
+Use the [Python reader](examples/run-sync/run_sync.py) with a run ID from [Apify Console](https://console.apify.com/actors/runs), even if you placed the order through another client. Set `APIFY_TOKEN` and run one of these commands from `examples/run-sync`. Both use GET requests only. Neither starts an Actor.
+
+```bash
+# A successful run, including a run that stopped at your spending limit
+python run_sync.py --read RUN_ID --save my-export
+
+# An aborted, timed-out or failed run with rows already saved
+python run_sync.py --recover RUN_ID --save stopped-export
+```
+
+Use an empty local folder per run. If the download stops, **repeat the same command with the same folder**. The reader checks the saved bytes and continues from the last confirmed page. Leave `items.part` and `download.json` in place. If the source has changed, keep the old folder and choose a new one.
+
+Open `my-export/items.jsonl` or `stopped-export/partial.jsonl` as UTF-8, one JSON object per line. The receipt in `download.json` records the run status, number of saved rows and file checksum. The reader counts empty positions for pagination and omits them from the file. A repeat after completion checks the local file without contacting Apify. Check the Actor’s status message in Console before treating the file as a whole market or date range.
 
 ## Compare registered property sales across the UAE
 
