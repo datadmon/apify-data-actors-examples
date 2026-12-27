@@ -1,52 +1,146 @@
-// Call a Daemon Data actor with one HTTP request and get the records back. Node 18+ (global fetch), no dependencies.
-//
-//   export APIFY_TOKEN=...   # https://console.apify.com/settings/integrations
-//   node run_sync.mjs data_daemon/iimjobs-jobs-scraper '{"queries":["product manager"],"postedWithinDays":7,"maxJobs":20}'
-//
-// Actor ids (slash in the name becomes a tilde in the URL; the hex id works too):
+// Node 18+ (built-in fetch). Set APIFY_TOKEN for API access.
+// node run_sync.mjs data_daemon/iimjobs-jobs-scraper '{"queries":["product manager"],"postedWithinDays":7,"maxJobs":20}' --buy 0.11
+// node run_sync.mjs --read RUN_ID
+// Each --buy starts a paid order. Add --async to print the ID before waiting for JSON.
+
+// Actor ids (slash in the name becomes a tilde in the URL; the Actor ID works too):
 //   data_daemon/iimjobs-jobs-scraper fEBnL9mUQr81TGuh4 | data_daemon/hirist-jobs-scraper z2fAtS4KgvaqkK85b
 //   data_daemon/oracle-hcm-jobs-scraper ADeJJ5VJCcUqYI87X | data_daemon/india-ipo-tracker Q8tYzzX5YLgPLbQu4
 //   data_daemon/tickertape-stocks-scraper LjrpONBpsSkqWrHs5 | data_daemon/dubai-property-transactions fSoMCyHMdU0YHp4kk
 //   data_daemon/uk-gazette-insolvency-notices 4We8IBpLtJp6OkQd8 | data_daemon/foundit-jobs-scraper UdAJvB5H72gNbfQfM
 //   data_daemon/luma-events-scraper 51GnTTp3L9zzrKcb7 | data_daemon/instahyre-jobs-scraper GMe0nzJEhMj9PV8Mb
-const API = 'https://api.apify.com/v2';
-const headers = { Authorization: `Bearer ${process.env.APIFY_TOKEN}`, 'Content-Type': 'application/json' };
+import { pathToFileURL } from 'node:url';
 
-/** Waits up to 300 s and returns the dataset items. For longer runs use runAsync(). */
-export async function runSync(actor, input, { format = 'json', fields } = {}) {
+const API = 'https://api.apify.com/v2';
+const LOST = 'Check Runs in Apify Console before paying again. Use --read RUN_ID for the existing order.';
+const FEEDS = ['data_daemon~india-jobs-feed', '4i5PwMsrMLQ4GCFxH', 'data_daemon~india-jobs-mcp', '0mCza1qIWqj6fu3uj'];
+const validId = id => typeof id === 'string' && /^[A-Za-z0-9]{17}$/.test(id);
+
+function actorUrl(actor, method, params, maxTotalChargeUsd) {
+    const name = actor.replace('/', '~');
+    if (!/^[A-Za-z0-9_.-]+(?:~[A-Za-z0-9_.-]+)?$/.test(name) || name === '.' || name === '..') {
+        throw new Error('Expected an Actor ID or owner/name');
+    }
+    if (maxTotalChargeUsd !== undefined) {
+        if (FEEDS.some(id => id.toLowerCase() === name.toLowerCase())) {
+            throw new Error('Board charges need separate limits. Use the India Jobs Feed example.');
+        }
+        const usd = String(maxTotalChargeUsd);
+        if (!/^[0-9]+(?:[.][0-9]+)?$/.test(usd) || !Number.isFinite(Number(usd)) || Number(usd) <= 0) {
+            throw new Error('Enter a positive maximum cost in USD');
+        }
+        params.set('maxTotalChargeUsd', usd);
+    }
+    return API + '/acts/' + name + '/' + method + (params.toString() ? '?' + params : '');
+}
+
+async function request(url, input) {
+    if (!process.env.APIFY_TOKEN) throw new Error('Set APIFY_TOKEN first');
+    const post = arguments.length > 1;
+    if (post && (!input || Array.isArray(input) || typeof input !== 'object')) {
+        throw new Error('Actor input must be a JSON object');
+    }
+    const headers = { Authorization: 'Bearer ' + process.env.APIFY_TOKEN, 'Content-Type': 'application/json' };
+    const options = post ? { method: 'POST', headers, body: JSON.stringify(input) } : { method: 'GET', headers };
+    const hint = post ? LOST : 'Retry the read with the same run ID.';
+    let res;
+    try {
+        res = await fetch(url, { ...options, redirect: 'error' });
+    } catch {
+        throw new Error('Connection failed. ' + hint);
+    }
+    if (!res.ok) throw new Error('HTTP ' + res.status + '. ' + hint);
+    return res;
+}
+
+/** One POST. Returns a list, a Buffer for Excel, or text. The server waits up to 300 seconds. */
+export async function runSync(actor, input, { format = 'json', fields, maxTotalChargeUsd } = {}) {
+    if (!['json', 'jsonl', 'csv', 'xlsx', 'html', 'xml', 'rss'].includes(format)) throw new Error('Check the format');
     const params = new URLSearchParams({ clean: '1', format });
     if (fields) params.set('fields', fields.join(','));
-    const res = await fetch(`${API}/acts/${actor.replace('/', '~')}/run-sync-get-dataset-items?${params}`, {
-        method: 'POST', headers, body: JSON.stringify(input),
-    });
-    if (res.status === 408) throw new Error('run exceeded the 300 s sync limit; use runAsync() for this input');
-    if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-    return format === 'json' ? res.json() : res.text();
+    const url = actorUrl(actor, 'run-sync-get-dataset-items', params, maxTotalChargeUsd);
+    const res = await request(url, input);
+    try {
+        if (format === 'xlsx') return Buffer.from(await res.arrayBuffer());
+        if (format !== 'json') return await res.text();
+        const rows = await res.json();
+        if (!Array.isArray(rows)) throw new Error('Expected a list');
+        return rows;
+    } catch {
+        throw new Error('Unreadable response. ' + LOST);
+    }
 }
 
-/** Start the run, poll until it finishes, download every item. No time limit. */
-export async function runAsync(actor, input, pollMs = 10_000) {
-    let run = (await (await fetch(`${API}/acts/${actor.replace('/', '~')}/runs`, { method: 'POST', headers, body: JSON.stringify(input) })).json()).data;
-    while (run.status === 'READY' || run.status === 'RUNNING') {
-        await new Promise((r) => setTimeout(r, pollMs));
-        run = (await (await fetch(`${API}/actor-runs/${run.id}`, { headers })).json()).data;
+/** Wait for an existing run and read every visible item using GET requests only. */
+export async function readRun(runId, pollMs = 10_000) {
+    if (!validId(runId)) throw new Error('Use the run ID from Apify Console');
+    let run;
+    for (;;) {
+        const info = await request(API + '/actor-runs/' + runId);
+        run = (await info.json().catch(() => null))?.data;
+        if (run?.id !== runId || typeof run?.status !== 'string') {
+            throw new Error('Unexpected run response. Retry --read with the same ID.');
+        }
+        if (run.status === 'SUCCEEDED') break;
+        if (!['READY', 'RUNNING', 'ABORTING', 'TIMING-OUT'].includes(run.status)) {
+            throw new Error('Run ' + runId + ' ended with ' + run.status + '. Inspect any partial delivery in Console.');
+        }
+        await new Promise(resolve => setTimeout(resolve, pollMs));
     }
-    if (run.status !== 'SUCCEEDED') throw new Error(`run ${run.id} ended with ${run.status}: ${run.statusMessage}`);
+    if (run.statusMessage) console.error(run.statusMessage);
+    if (!validId(run.defaultDatasetId)) throw new Error('No dataset ID. Check this run in Console.');
     const items = [];
-    for (let offset = 0; ; offset += 1000) {
-        const page = await (await fetch(`${API}/datasets/${run.defaultDatasetId}/items?clean=1&limit=1000&offset=${offset}`, { headers })).json();
-        items.push(...page);
-        if (page.length < 1000) return items;
+    let total;
+    for (let offset = 0;;) {
+        // Keep empty positions while paging. clean=1 can shorten a page before the end.
+        const res = await request(API + '/datasets/' + run.defaultDatasetId
+            + '/items?skipHidden=1&skipEmpty=0&limit=1000&offset=' + offset);
+        const page = await res.json().catch(() => null);
+        if (!Array.isArray(page) || page.some(v => !v || typeof v !== 'object' || Array.isArray(v))) {
+            throw new Error('Unexpected dataset page. Retry --read with the same ID.');
+        }
+        const pos = Number(res.headers.get('X-Apify-Pagination-Offset') || NaN);
+        const current = Number(res.headers.get('X-Apify-Pagination-Total') || NaN);
+        total ??= current;
+        if (pos !== offset || !Number.isSafeInteger(current) || total !== current || offset + page.length > total
+            || (!page.length && offset < total)) {
+            throw new Error('Incomplete or changed dataset. Retry --read with the same ID.');
+        }
+        items.push(...page.filter(item => Object.keys(item).length));
+        offset += page.length;
+        if (offset === total) return items;
     }
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) {
-    const [actor, inputJson] = process.argv.slice(2);
-    if (!actor || !inputJson) {
-        console.error('usage: node run_sync.mjs <actor> <json-input>');
-        process.exit(1);
+/** Submit once, print the ID before waiting, then read the same run. */
+export async function runAsync(actor, input, pollMs = 10_000, { maxTotalChargeUsd } = {}) {
+    const res = await request(actorUrl(actor, 'runs', new URLSearchParams(), maxTotalChargeUsd), input);
+    const runId = (await res.json().catch(() => null))?.data?.id;
+    if (!validId(runId)) throw new Error('No confirmed run ID. ' + LOST);
+    console.error('Run ID', runId, 'If interrupted, use --read', runId);
+    return readRun(runId, pollMs);
+}
+
+async function main(args) {
+    let rows;
+    if (args.length === 2 && args[0] === '--read') {
+        rows = await readRun(args[1]);
+    } else {
+        const [actor, raw, flag, maxTotalChargeUsd, mode] = args;
+        if (flag !== '--buy' || (args.length !== 4 && !(args.length === 5 && mode === '--async'))) {
+            throw new Error('Use owner/name JSON_INPUT --buy USD_LIMIT [--async] or --read RUN_ID');
+        }
+        const input = JSON.parse(raw);
+        rows = mode === '--async' ? await runAsync(actor, input, 10_000, { maxTotalChargeUsd })
+            : await runSync(actor, input, { maxTotalChargeUsd });
     }
-    const items = await runSync(actor, JSON.parse(inputJson));
-    console.error(`${items.length} records`);
-    console.log(JSON.stringify(items, null, 2));
+    console.error(rows.length, 'records');
+    console.log(JSON.stringify(rows, null, 2));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    main(process.argv.slice(2)).catch(error => {
+        console.error(error instanceof SyntaxError ? 'Invalid JSON. Check the input or download the same run again.' : error.message);
+        process.exitCode = 1;
+    });
 }

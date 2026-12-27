@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
-# One HTTP call per actor: start the run, wait for it (up to 300 s) and get the dataset items back.
-#
-#   export APIFY_TOKEN=...        # https://console.apify.com/settings/integrations
-#   bash curl.sh iimjobs             # or: hirist | foundit | instahyre | oracle | ipo | tickertape | dubai | gazette | luma | csv | async
-#
-# Endpoint: POST https://api.apify.com/v2/acts/{actorId}/run-sync-get-dataset-items
-#   {actorId} is "data_daemon~<actor-name>" (tilde, not slash) or the hex id shown in the table.
-#   Query options: clean=1 (drop empty/hidden fields), format=json|csv|xlsx|xml|rss, fields=a,b,c (pick columns),
-#                  limit=N, offset=N, timeout=<secs>, memory=<MB>, build=latest
-#   Each actor charges per record returned, so cap the run with maxJobs / maxItems while testing.
+# Set APIFY_TOKEN in your environment before use. Each --buy creates one paid run.
+#   bash curl.sh iimjobs --buy 0.26
+#   bash curl.sh csv --buy 0.51
+#   bash curl.sh async --buy 1.00
+#   bash curl.sh --read RUN_ID
+# Sync requests wait for up to 300 seconds. After a timeout, check Runs before buying again.
+# 'async' and '--read' use Python 3.10+ and the adjacent run_sync.py to download every JSON page.
 #
 # | actor                           | actor id          |
 # | data_daemon~iimjobs-jobs-scraper        | fEBnL9mUQr81TGuh4 |
@@ -22,13 +19,37 @@
 # | data_daemon~instahyre-jobs-scraper      | GMe0nzJEhMj9PV8Mb |
 # | data_daemon~luma-events-scraper         | 51GnTTp3L9zzrKcb7 |
 set -euo pipefail
-: "${APIFY_TOKEN:?set APIFY_TOKEN first}"
 API=https://api.apify.com/v2
+usage() {
+  echo "Use $0 iimjobs|hirist|foundit|instahyre|oracle|ipo|tickertape|dubai|gazette|luma|csv|async --buy USD_LIMIT" >&2
+  echo "Or $0 --read RUN_ID" >&2
+  exit 2
+}
 
-run_sync() { # run_sync <actor> <json-input> [extra query params]
-  curl -sS -X POST "$API/acts/$1/run-sync-get-dataset-items?clean=1${3:-}" \
+if [[ ${1:-} == --read || ${1:-} == async ]]; then
+  reader="$(dirname "$0")/run_sync.py"
+  if [[ ! -f "$reader" ]] || ! python -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then
+    echo "Place run_sync.py next to this script and install Python 3.10+ first." >&2
+    exit 2
+  fi
+  if [[ $1 == --read ]]; then
+    [[ $# == 2 ]] || usage
+    exec python "$reader" --read "$2"
+  fi
+fi
+
+[[ $# == 3 && $2 == --buy ]] || usage
+limit=$3
+[[ $limit =~ ^[0-9]+([.][0-9]{1,2})?$ && $limit =~ [1-9] ]] || usage
+: "${APIFY_TOKEN:?Set APIFY_TOKEN first}"
+lost() {
+  echo "Check Runs in Apify Console before ordering again. Use bash curl.sh --read RUN_ID for JSON." >&2
+  exit 1
+}
+run_sync() {
+  curl -q -fsS -X POST "$API/acts/$1/run-sync-get-dataset-items?clean=1&maxTotalChargeUsd=$limit${3:-}" \
     -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
-    -d "$2"
+    -d "$2" || lost
 }
 
 case "${1:-help}" in
@@ -46,20 +67,13 @@ case "${1:-help}" in
   # CSV with chosen columns (nested fields use dots; arrays become locations/0, locations/1, ...)
   csv)       run_sync data_daemon~iimjobs-jobs-scraper '{"queries":["investment banking"],"postedWithinDays":7,"includeDescription":false,"maxJobsPerQuery":100}' \
                '&format=csv&fields=title,company.name,locations,experienceMinYears,experienceMaxYears,applicants,postedAt,url' ;;
-
-  # Runs longer than 300 s (big exports): start async, poll, then read the dataset.
   async)
-    RUN=$(curl -sS -X POST "$API/acts/data_daemon~oracle-hcm-jobs-scraper/runs" \
+    RUN=$(curl -q -fsS -X POST "$API/acts/data_daemon~oracle-hcm-jobs-scraper/runs?maxTotalChargeUsd=$limit" \
       -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
-      -d '{"careerSiteUrls":["https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/requisitions"],"postedWithinDays":7,"includeDetails":false,"maxJobsPerSite":0}')
-    RUN_ID=$(printf '%s' "$RUN" | python -c 'import json,sys; print(json.load(sys.stdin)["data"]["id"])')
-    while :; do
-      STATUS=$(curl -sS "$API/actor-runs/$RUN_ID" -H "Authorization: Bearer $APIFY_TOKEN" | python -c 'import json,sys; print(json.load(sys.stdin)["data"]["status"])')
-      echo "run $RUN_ID: $STATUS" >&2
-      case "$STATUS" in SUCCEEDED|FAILED|ABORTED|TIMED-OUT) break ;; esac
-      sleep 10
-    done
-    curl -sS "$API/actor-runs/$RUN_ID/dataset/items?clean=1&format=json" -H "Authorization: Bearer $APIFY_TOKEN" ;;
-
-  *) echo "usage: $0 iimjobs|hirist|foundit|oracle|ipo|tickertape|dubai|gazette|luma|csv|async" >&2; exit 1 ;;
+      -d '{"careerSiteUrls":["https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/requisitions"],"postedWithinDays":7,"includeDetails":false,"maxJobsPerSite":0}') || lost
+    RUN_ID=$(printf '%s' "$RUN" | python -c 'import json,sys; print(json.load(sys.stdin)["data"]["id"])' 2>/dev/null) || lost
+    [[ $RUN_ID =~ ^[A-Za-z0-9]{17}$ ]] || lost
+    echo "Run ID $RUN_ID. If interrupted, use bash curl.sh --read $RUN_ID" >&2
+    exec python "$reader" --read "$RUN_ID" ;;
+  *) usage ;;
 esac

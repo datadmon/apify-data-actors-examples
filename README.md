@@ -120,14 +120,25 @@ The examples read the existing dataset, display the first record and count all p
 The following paid request caps this IIMJobs run at $0.26. If the response times out, check Runs and use the existing run ID with the IIMJobs script above.
 
 ```bash
-curl --silent --show-error --fail-with-body -X POST "https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper/run-sync-get-dataset-items?clean=1&maxTotalChargeUsd=0.26" \
+curl -q --silent --show-error --fail-with-body -X POST "https://api.apify.com/v2/acts/data_daemon~iimjobs-jobs-scraper/run-sync-get-dataset-items?clean=1&maxTotalChargeUsd=0.26" \
   -H "Authorization: Bearer ${APIFY_TOKEN:?Set APIFY_TOKEN}" -H "Content-Type: application/json" \
   -d '{"queries":["product manager"],"locations":["Bangalore","Mumbai"],"postedWithinDays":7,"maxJobsPerQuery":50,"maxJobs":50}'
 ```
 
 - Add `&format=csv&fields=title,company.name,locations,applicants,postedAt,url` for a CSV with chosen columns (also `xlsx`, `xml`, `rss`).
 - For runs that can exceed 300 s (full-board exports, thousands of Oracle requisitions) start the run with `POST /v2/acts/{id}/runs`, poll `GET /v2/actor-runs/{runId}`, then read `GET /v2/datasets/{datasetId}/items`.
-- Try both patterns with [`examples/run-sync/curl.sh`](examples/run-sync/curl.sh), [`run_sync.py`](examples/run-sync/run_sync.py) (stdlib only), [`run_sync.mjs`](examples/run-sync/run_sync.mjs) (Node 18+, no dependencies).
+The [Bash](examples/run-sync/curl.sh), [Python 3.10+](examples/run-sync/run_sync.py) and [Node 18+](examples/run-sync/run_sync.mjs) examples use the REST API without an SDK. Set `APIFY_TOKEN` in your environment. These commands run from `examples/run-sync`.
+
+```bash
+# Read an existing order as JSON. Substitute the run ID from Apify Console.
+python run_sync.py --read RUN_ID > items.json
+# Paid example. Start one IPO report with a $0.10 limit and print its run ID before waiting.
+node run_sync.mjs data_daemon/india-ipo-tracker '{"reports":["currentIpos"],"maxItems":20}' --buy 0.10 --async > ipos.json
+```
+
+Every `--buy USD_LIMIT` starts a **new paid run**. After a timeout, check Runs in Console and use `--read RUN_ID` with any of the three scripts. Bash uses Python and the adjacent `run_sync.py` for reads and async orders. A limit can result in a partial delivery. Check the run's status message for details. For India Jobs Feed, use the [per-board example](python/india-jobs-feed.py) to limit child runs.
+
+For large exports, use `--async` with Python or Node. The reader pages through the dataset and skips empty items after counting their positions. It holds the results in memory. For an Excel response, call `run_sync(..., fmt="xlsx")` or `runSync(..., { format: 'xlsx' })` and write the returned bytes or Buffer directly to a file.
 
 ## Compare registered property sales across the UAE
 
