@@ -124,4 +124,18 @@ python nse_history.py collect dec14
 
 `collect` starts no runs. If a submission lost its response, find the original run in Apify Console by its input, date and submission time. Use `python nse_history.py collect dec14 --attach 2026-12-14 RUN_ID` with that run's ID and the first date of its window. If the run is missing, failed or partial, inspect Console before deciding what to do. Never delete a receipt to force another purchase. A fresh folder cannot detect purchases in other folders.
 
-Review `unstarted_windows`. To authorize the rest, repeat `buy` in the **same folder** with the full original spending limit. It skips completed windows. Download soon, before the run's storage expires. The order and recovery examples were tested with simulated Apify responses. Run all offline tests here with `python -m unittest discover`.
+Review `unstarted_windows`. To authorize the rest, repeat `buy` in the **same folder** with the full original spending limit. It skips completed windows. Download soon, before the run's storage expires.
+
+### Recover rows from an incomplete run
+
+A lower spending limit, a timeout or a new filing after the count can leave a paid run incomplete. First check the original run in Apify Console. Match its Actor, input, dates and submission time. Use the window’s **first date** and that **run ID** to inspect the rows already delivered.
+
+```sh
+python nse_history.py collect dec14 --partial 2026-12-14 RUN_ID
+```
+
+This command makes read-only requests. It checks the approved window, build, input, effective limit, charges, dataset and filing IDs. It requires a finished run with a positive charged count that matches the stored rows. If those checks fail, keep the receipts and inspect the original run in Console.
+
+The output gives the location of `rows.jsonl` and its `receipt.json` under `partial/`. The receipt shows the requested and effective limits and the recovered count. **Treat these rows as incomplete**, even when the count matches the quote. A new filing can replace one you expected. No row enters SQLite, no completion marker is written, and no other window starts. Keep the original order folder. Starting over can charge you twice.
+
+The order and recovery examples were tested with simulated Apify responses. Run all offline tests here with `python -m unittest discover`.

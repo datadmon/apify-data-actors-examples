@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from nse_filings import cost, load
 
@@ -74,9 +74,10 @@ def submit(client, body, limit, build="latest"):
     return identity((result or {}).get("id"))
 
 
-def receipt(client, run_id, body, limit):
+def receipt(client, run_id, body, limit, *, partial=False):
     run = client.run(identity(run_id)).wait_for_finish(wait_secs=TIMEOUT)
-    check(run and run.get("id") == run_id and run.get("actId") == ACTOR and run.get("status") == "SUCCEEDED",
+    statuses = ("SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT") if partial else ("SUCCEEDED",)
+    check(run and run.get("id") == run_id and run.get("actId") == ACTOR and run.get("status") in statuses,
           f"Check run {run_id} in Apify. No replacement will be started.")
     store = client.key_value_store(identity(run["defaultKeyValueStoreId"]))
     actual = store.get_record("INPUT")["value"]
@@ -84,7 +85,12 @@ def receipt(client, run_id, body, limit):
           and all(not actual.get(k) for k in ("symbols", "symbol", "categories", "keywords", "onlyNew")),
           "The submitted dates, filters or report do not match this order")
     active = run.get("options", {}).get("maxTotalChargeUsd")
-    check(active is not None and Decimal(str(active)) == limit, "The platform charge limit differs from the requested one")
+    check(active is not None, "Missing effective spending limit. Check the run in Apify.")
+    actual_limit = Decimal(str(active))
+    if partial:
+        check(actual_limit.is_finite() and 0 < actual_limit <= limit, "Unexpected effective spending limit")
+    else:
+        check(actual_limit == limit, "The platform charge limit differs from the requested one")
     return run, store
 
 
@@ -131,22 +137,32 @@ def digest(file):
     return h.hexdigest()
 
 
+def completion(w):
+    n = w["rows"]
+    noun = "announcement" if n == 1 else "announcements"
+    return f"Saved {n:,} {noun} ({dates(w['first'], w['last'])})."
+
+
 def deliver(client, w, run_id, output):
     n = w["rows"]
     first, last = w["first"], w["last"]
     run, _ = receipt(client, run_id, request(first, last, n), Decimal(w["limit_usd"]))
     check(run["buildNumber"] == w["build"], "Run and quote builds differ")
-    noun = "announcement" if n == 1 else "announcements"
-    expected = f"Saved {n:,} {noun} ({dates(first, last)})."
-    check(run.get("statusMessage") == expected, f"Check the completion message for {run_id}. Dates may be incomplete.")
+    check(run.get("statusMessage") == completion(w), f"Check the completion message for {run_id}. Dates may be incomplete.")
     event_counts = run.get("chargedEventCounts") or {}
     check(event_counts.get("filing") == n and sum(event_counts.values()) == n,
           "Charged count differs from the quote. Wait for it to settle and collect again.")
+    download(client, run, first, last, n, output)
+
+
+def download(client, run, first, last, n, output):
+    """Verify the dataset link, count, paging, filing IDs and dates before publishing the local file."""
+    run_id = run["id"]
     dataset_id = identity(run["defaultDatasetId"])
     ds = client.dataset(dataset_id)
     info = ds.get()
     check(info and info.get("id") == dataset_id and info.get("actRunId") == run_id and info.get("itemCount") == n,
-          "Run, dataset and quoted count disagree")
+          "Run, dataset and expected count disagree")
     seen = set()
     with NamedTemporaryFile("w", dir=output.parent, encoding="utf-8", delete=False) as tmp:
         partial = Path(tmp.name)
@@ -158,8 +174,12 @@ def deliver(client, w, run_id, output):
                       "Download is short or its offset changed")
                 for row in page.items:
                     key = row.get("id")
+                    try:
+                        filed = date.fromisoformat(row.get("date")).isoformat()
+                    except (TypeError, ValueError):
+                        raise OrderError("Missing or invalid filing date in the dataset") from None
                     check(row.get("exchange") == "NSE" and row.get("reportType") == "announcements"
-                          and row.get("segment") == "equities" and first <= date.fromisoformat(row["date"]).isoformat() <= last
+                          and row.get("segment") == "equities" and first <= filed <= last
                           and type(key) in (str, int) and str(key).strip() and str(key).strip() not in seen,
                           "Unexpected or repeated filing in the dataset")
                     seen.add(str(key).strip())
@@ -206,6 +226,54 @@ def verify_receipts(folder, targets, approved, attach):
                 check(record["run"] == rid and re.fullmatch("[0-9a-f]{64}", record["sha256"]),
                       "Completed receipt changed. Check the original folder.")
         gap = not done.exists()
+
+
+def recover_partial(client, folder, first, run_id):
+    """Save an incomplete window for inspection without approving it, importing it or starting a run."""
+    order = plan(folder)
+    check(read(folder / "approved.json") == order, "Keep the original quotes and approval together.")
+    targets = {w["first"]: w for w in order["windows"] if w["rows"]}
+    check(first in targets, "Use the first date of the incomplete window.")
+    identity(run_id)
+    verify_receipts(folder, targets.values(), True, (first, run_id))
+    w = targets[first]
+    saved = folder / (first + ".run")
+    check((folder / (first + ".pending")).is_file() and not (folder / (first + ".done")).exists(),
+          "Only a submitted, unfinished window can be recovered this way.")
+    if saved.exists():
+        check(read(saved)["id"] == run_id, "Use the run ID recorded for this window.")
+    limit = Decimal(w["limit_usd"])
+    run, _ = receipt(client, run_id, request(first, w["last"], w["rows"]), limit, partial=True)
+    check(run["buildNumber"] == w["build"], "Run and quote builds differ")
+    counts = run.get("chargedEventCounts") or {}
+    n = counts.get("filing")
+    check(type(n) is int and 0 < n <= w["rows"] and sum(counts.values()) == n,
+          "No matching positive filing count. Check the final charges in Apify.")
+    active = Decimal(str(run["options"]["maxTotalChargeUsd"]))
+    check(n < w["rows"] or run["status"] != "SUCCEEDED" or active < limit
+          or run.get("statusMessage") != completion(w), "This looks complete. Use collect without --partial.")
+    # Put both files outside the normal input glob and keep earlier copies if a run changes.
+    key = f"{first}-{run_id}-{n}"
+    parent = folder / "partial"
+    parent.mkdir(exist_ok=True)
+    target = parent / key
+    with TemporaryDirectory(dir=parent) as temp:
+        staged = Path(temp) / "snapshot"
+        staged.mkdir()
+        data = staged / "rows.jsonl"
+        download(client, run, first, w["last"], n, data)
+        note = {"complete": False, "first": first, "last": w["last"], "run": run_id,
+                "build": w["build"], "status": run["status"], "quoted_rows": w["rows"],
+                "recovered_rows": n, "requested_limit_usd": str(limit), "effective_limit_usd": str(active),
+                "sha256": digest(data), "file": f"partial/{key}/rows.jsonl",
+                "warning": "For inspection only. Coverage is unverified. No order was started or marked complete."}
+        save_once(staged / "receipt.json", note)
+        if target.exists():
+            check(read(target / "receipt.json") == note and digest(target / "rows.jsonl") == note["sha256"],
+                  "Existing recovery differs. Keep it and review the run in Apify.")
+        else:
+            staged.rename(target)
+    return note
 
 
 def execute(client, folder, maximum=None, attach=None):
@@ -266,7 +334,11 @@ def execute(client, folder, maximum=None, attach=None):
                 deliver(client, w, rid, final)
                 check(digest(final) == record["sha256"], "Downloaded contents changed. Review this run before continuing.")
         else:
-            deliver(client, w, rid, final)
+            try:
+                deliver(client, w, rid, final)
+            except OrderError as error:
+                raise OrderError(f"{error} Check run {rid} in Console. To inspect an incomplete run, "
+                                 f"use collect in this folder with --partial {key} {rid}.") from None
             save_once(done, {"run":rid, "sha256":digest(final)})
         files.append(final)
         sizes.append(w["rows"])
@@ -288,7 +360,10 @@ def main():
         if name == "buy":
             sub.add_argument("--max-total-usd", required=True)
         if name == "collect":
-            sub.add_argument("--attach", nargs=2, metavar=("FIRST_DATE", "RUN_ID"))
+            recovery = sub.add_mutually_exclusive_group()
+            recovery.add_argument("--attach", nargs=2, metavar=("FIRST_DATE", "RUN_ID"))
+            recovery.add_argument("--partial", nargs=2, metavar=("FIRST_DATE", "RUN_ID"),
+                                  help="Save an incomplete run separately for inspection, without starting any runs.")
     args = parser.parse_args()
     try:
         if args.action == "preview":
@@ -302,7 +377,8 @@ def main():
             if args.action == "quote":
                 result = quote(client, args.folder, args.first, args.last)
             elif args.action == "collect":
-                result = execute(client, args.folder, attach=args.attach)
+                result = (recover_partial(client, args.folder, *args.partial) if args.partial
+                          else execute(client, args.folder, attach=args.attach))
             else:
                 result = execute(client, args.folder, maximum=args.max_total_usd)
     except OrderError as error:
