@@ -29,7 +29,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\"reports\": [\"gmp\", \"subscription\"], \"category\": \"all\"}",
+        "jsonBody": "{\"reports\": [\"currentIpos\"], \"category\": \"all\", \"maxItems\": 20}",
         "options": {
           "timeout": 300000,
           "response": {

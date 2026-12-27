@@ -1,4 +1,4 @@
-"""India IPO Tracker - live IPO GMP, QIB/NII/retail subscription, calendar, listing data
+"""India IPO Tracker - IPO dates and status, QIB, NII and retail subscription, and listing results
 Actor: https://apify.com/data_daemon/india-ipo-tracker  (id Q8tYzzX5YLgPLbQu4)
 Install: pip install "apify-client>=3" (Python 3.11 or newer)   |   Token: https://console.apify.com/settings/integrations
 Plain REST alternative (no SDK): see ../examples/run-sync/run_sync.py
@@ -11,8 +11,9 @@ from apify_client import ApifyClient
 client = ApifyClient(os.environ["APIFY_TOKEN"])
 
 run_input = {
-    'reports': ['gmp', 'subscription'],
+    'reports': ['currentIpos'],
     'category': 'all',
+    'maxItems': 20,
 }
 
 run = client.actor("data_daemon/india-ipo-tracker").call(run_input=run_input)

@@ -1,4 +1,4 @@
-// India IPO Tracker - live IPO GMP, QIB/NII/retail subscription, calendar, listing data
+// India IPO Tracker - IPO dates and status, QIB, NII and retail subscription, and listing results
 // Actor: https://apify.com/data_daemon/india-ipo-tracker  (id Q8tYzzX5YLgPLbQu4)
 // Install: npm i apify-client   |   Token: https://console.apify.com/settings/integrations
 // Plain REST alternative (no SDK): see ../examples/run-sync/run_sync.mjs
@@ -8,10 +8,10 @@ const client = new ApifyClient({ token: process.env.APIFY_TOKEN });
 
 const input = {
     "reports": [
-        "gmp",
-        "subscription"
+        "currentIpos"
     ],
-    "category": "all"
+    "category": "all",
+    "maxItems": 20
 };
 
 const run = await client.actor('data_daemon/india-ipo-tracker').call(input);

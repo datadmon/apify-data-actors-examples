@@ -39,7 +39,7 @@ This guide covers the 49 Daemon Data Actors in Apify Store on 24 December 2026, 
 |---|---|---|
 | NSE filings: announcements, corporate actions, board meetings, bulk/block deals, credit ratings, shareholding, insider trading, takeover disclosures, quarterly results as numbers | `data_daemon/nse-corporate-announcements` | Prices or a push stream (it is a polled feed); BSE-only filings |
 | BSE filings: announcements, corporate actions, board meetings, results calendar, bulk/block deals | `data_daemon/bse-corporate-announcements` | Credit ratings, shareholding or insider trading (the NSE Actor has them) |
-| Indian IPOs: live GMP and GMP history, QIB/NII/retail subscription, calendar, listing gains, mainboard and SME | `data_daemon/india-ipo-tracker` | Non-Indian IPOs; secondary-market prices (use Tickertape) |
+| Indian mainboard and SME IPOs, QIB, NII and retail subscription, calendar and listing gains | `data_daemon/india-ipo-tracker` | Unavailable rupee premiums, non-Indian IPOs and secondary-market prices |
 | NSE/BSE index constituents, a ratio screener, full fundamentals profiles (Tickertape) | `data_daemon/tickertape-stocks-scraper` | Intraday tick data, derivatives, mutual fund NAVs |
 | HKEX announcements, director and substantial-shareholder dealings, CCASS shareholding by participant | `data_daemon/hkex-news-filings` | Prices and turnover; document text; CCASS history older than 12 months |
 
@@ -265,28 +265,31 @@ Cost: `job` $0.005 with details included, plus one `apify-actor-start` event of 
 
 ### 3.4 India IPO Tracker - `data_daemon/india-ipo-tracker` (`Q8tYzzX5YLgPLbQu4`)
 
-https://apify.com/data_daemon/india-ipo-tracker - current and upcoming Indian IPOs, live grey market premium, live subscription, calendar, optional detail pages (sources: Chittorgarh, InvestorGain).
+[India IPO Tracker](https://apify.com/data_daemon/india-ipo-tracker) reads Chittorgarh and InvestorGain. Use it for upcoming issues, demand by investor group, listing results and event dates.
 
-Use when: "what IPOs are open / upcoming in India", "GMP of X", "how many times is X subscribed (QIB/NII/retail)", IPO calendars and alert bots, mainboard vs SME.
+On 27 December 2026 the 40 live IPOs had no rupee premiums. If the user needs quotes only, use `{"reports":["gmp"],"requireGmp":true,"maxItems":20}`. It can return zero rows at no Actor fee. Preserve the last dated export. Leave the filter off for dates, subscription and other reports.
 
-Input (verified: `{"reports":["gmp"],"maxItems":5}` → 5 rows):
+A hosted default run that day returned 40 IPOs and 31 calendar days, all billable. A hosted quote-only check returned no rows and no billable events. Do not treat a percentage as a rupee amount or a missing amount as zero.
+
+To check dates for up to 20 IPOs at a maximum standard Actor fee of $0.10, use the following input.
 
 ```json
-{ "reports": ["currentIpos", "gmp", "subscription", "calendar"], "category": "all", "includeIpoDetails": false, "maxItems": 0 }
+{"reports":["currentIpos"],"category":"all","maxItems":20}
 ```
 
 | Field | Notes |
 |---|---|
-| `reports` string[] (default `["gmp", "calendar"]`) | `currentIpos` (status, price band, lot, dates), `gmp` (live grey market premium), `subscription` (QIB/NII/retail multiples), `calendar` (events), `gmpHistory` (day-by-day GMP, with `ipoNames`). Other values exist in the schema (`ipoList`, `gmpPerformance`, `listingPerformance`); check the actor page before relying on them. |
-| `category` | `all`, `mainboard`, `sme` |
-| `includeIpoDetails` bool (default false) | one `ipoDetail` record per IPO: price band, lot size, timetable, reservation, anchors, financials, objects; $0.015 each |
-| `year` int | calendar year for the year-based reports |
-| `ipoNames` string[] | IPOs for `gmpHistory` |
-| `maxItems` int | 0 = no limit |
+| `reports` | Choose `currentIpos` for dates, `subscription` for QIB, NII and retail multiples, `calendar` for events or `listingPerformance` for opening and closing prices. The default is `["gmp","calendar"]`. |
+| `requireGmp` | Default false. When true, only rows with numeric rupee quotes in `gmp`, `gmpPerformance` or `gmpHistory` qualify. It excludes detail pages and other reports. |
+| `category` | `all`, `mainboard` or `sme` |
+| `includeIpoDetails` | Default false. Adds one separately billed `ipoDetail` record per IPO where available. |
+| `year` | Calendar year for reports covering a year. The live list and calendar ignore it. |
+| `ipoNames` | IPO names for `gmpHistory`. History can be empty. |
+| `maxItems` | 0 means no limit. |
 
-Output, one record per report row with `reportType` set: common `ipoName`, `slug`, `url`, `category` (Mainboard/SME), `status`, `openDate`, `closeDate`, `listingDate`, `issuePrice`, `issueSizeCr`, `lotSize`, `scrapedAt`; `gmp` rows add `gmp`, `gmpPercent`, `gmpText`, `rating`, `subscriptionText`, `priceToEarnings`, `allotmentDate`, `anchorInvestors`, `updatedOn`; `subscription` rows add `qibX`, `niiX`, `sNiiX`, `bNiiX`, `retailX`, `totalX`, `applications`, `subscriptionAsOn`. Every row also carries `fields` (all source columns, cleaned) and `meta` (hidden machine columns such as ISIN/symbol).
+Read `reportType` first. Issue rows can include `ipoName`, `slug`, `category`, `openDate`, `closeDate`, `listingDate` and `issuePrice`. Subscription fields include `qibX`, `niiX`, `retailX`, `totalX` and `applications`. Join on a shared identifier when available.
 
-Cost: `report-row` $0.005; `ipo-detail` $0.015.
+Standard fees are $0.005 per `report-row` and $0.015 per `ipo-detail`. See [the report guide](https://datadmon.github.io/guides/india-ipo-gmp-subscription-data-json/) for quote availability and limitations.
 
 ### 3.5 Tickertape India Stocks Scraper - `data_daemon/tickertape-stocks-scraper` (`LjrpONBpsSkqWrHs5`)
 

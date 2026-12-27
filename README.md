@@ -20,7 +20,7 @@ Bearer-header setup and a discovery-only connection check. Board searches charge
 | [IIMJobs Jobs Scraper](https://apify.com/data_daemon/iimjobs-jobs-scraper) | India MBA, finance, consulting and management jobs with full descriptions | `fEBnL9mUQr81TGuh4` | [docs](https://datadmon.github.io/actors/iimjobs-jobs-scraper/) · [python](python/iimjobs-jobs-scraper.py) · [node](node/iimjobs-jobs-scraper.mjs) · [n8n](n8n/iimjobs-jobs-scraper.json) · [mcp](mcp/iimjobs-jobs-scraper/server.json) |
 | [Hirist.tech Jobs Scraper](https://apify.com/data_daemon/hirist-jobs-scraper) | India IT and tech jobs with full descriptions, skills, salary when disclosed | `z2fAtS4KgvaqkK85b` | [docs](https://datadmon.github.io/actors/hirist-jobs-scraper/) · [python](python/hirist-jobs-scraper.py) · [node](node/hirist-jobs-scraper.mjs) · [n8n](n8n/hirist-jobs-scraper.json) · [mcp](mcp/hirist-jobs-scraper/server.json) |
 | [Oracle HCM / Recruiting Cloud Jobs Scraper](https://apify.com/data_daemon/oracle-hcm-jobs-scraper) | every requisition on any Oracle Recruiting Cloud career site | `ADeJJ5VJCcUqYI87X` | [docs](https://datadmon.github.io/actors/oracle-hcm-jobs-scraper/) · [python](python/oracle-hcm-jobs-scraper.py) · [node](node/oracle-hcm-jobs-scraper.mjs) · [n8n](n8n/oracle-hcm-jobs-scraper.json) · [mcp](mcp/oracle-hcm-jobs-scraper/server.json) |
-| [India IPO Tracker](https://apify.com/data_daemon/india-ipo-tracker) | live IPO GMP, QIB/NII/retail subscription, calendar, listing data | `Q8tYzzX5YLgPLbQu4` | [docs](https://datadmon.github.io/actors/india-ipo-tracker/) · [python](python/india-ipo-tracker.py) · [node](node/india-ipo-tracker.mjs) · [n8n](n8n/india-ipo-tracker.json) · [mcp](mcp/india-ipo-tracker/server.json) |
+| [India IPO Tracker](https://apify.com/data_daemon/india-ipo-tracker) | IPO dates and status, QIB, NII and retail subscription, and listing results | `Q8tYzzX5YLgPLbQu4` | [docs](https://datadmon.github.io/actors/india-ipo-tracker/) · [python](python/india-ipo-tracker.py) · [node](node/india-ipo-tracker.mjs) · [n8n](n8n/india-ipo-tracker.json) · [mcp](mcp/india-ipo-tracker/server.json) |
 | [Tickertape India Stocks Scraper](https://apify.com/data_daemon/tickertape-stocks-scraper) | NSE/BSE index constituents, ratio screener, full stock profiles | `LjrpONBpsSkqWrHs5` | [docs](https://datadmon.github.io/actors/tickertape-stocks-scraper/) · [python](python/tickertape-stocks-scraper.py) · [node](node/tickertape-stocks-scraper.mjs) · [n8n](n8n/tickertape-stocks-scraper.json) · [mcp](mcp/tickertape-stocks-scraper/server.json) |
 | [Dubai DLD Property Transactions](https://apify.com/data_daemon/dubai-property-transactions) | Dubai Land Department sales, mortgages and gifts with AED value and price/sqm | `fSoMCyHMdU0YHp4kk` | [docs](https://datadmon.github.io/actors/dubai-property-transactions/) · [python](python/dubai-property-transactions.py) · [node](node/dubai-property-transactions.mjs) · [n8n](n8n/dubai-property-transactions.json) · [mcp](mcp/dubai-property-transactions/server.json) |
 | [Dubai Rent Contracts (Ejari)](https://apify.com/data_daemon/dubai-rent-contracts) | Dubai Ejari registered rent contracts from DLD open data: annual rent AED, rent/sqm, area, project, new vs renewed, lease dates | `sWQ0zNlAEiVGQhnkG` | [docs](https://datadmon.github.io/actors/dubai-rent-contracts/) · [python](python/dubai-rent-contracts.py) · [node](node/dubai-rent-contracts.mjs) · [n8n](n8n/dubai-rent-contracts.json) · [mcp](mcp/dubai-rent-contracts/server.json) |
@@ -77,7 +77,7 @@ Complete tools you copy with **Use this template**, add an `APIFY_TOKEN` secret,
 |---|---|
 | [india-job-alerts](https://github.com/datadmon/india-job-alerts) | New jobs from IIMJobs, Hirist, Foundit and Instahyre every morning, to a GitHub issue, Slack, Telegram, Discord or CSV. |
 | [uk-insolvency-monitor](https://github.com/datadmon/uk-insolvency-monitor) | Alert when a watchlist company appears in The Gazette (winding-up petitions, orders, administrations), matched by Companies House number. |
-| [india-ipo-gmp-tracker](https://github.com/datadmon/india-ipo-gmp-tracker) | Daily IPO GMP table with estimated listing prices and a GMP history CSV, plus Telegram alerts. |
+| [india-ipo-gmp-tracker](https://github.com/datadmon/india-ipo-gmp-tracker) | Saves published rupee premiums when available. The 27 December check found none. An empty result preserves the CSV. |
 
 ## Quick start (SDK)
 
@@ -136,7 +136,7 @@ Ready MCP addresses, with setup, prices and sample questions:
 | Address | Tools |
 |---|---|
 | [Real estate data](mcp/real-estate-data/README.md) | 12 Actors: listings in Spain, Italy, Portugal, Germany, France, Poland, Romania, Brazil and India, the Dubai and Abu Dhabi registers, US county auctions |
-| [India filings and IPO data](mcp/india-filings-ipo-data/README.md) | 4 Actors: NSE and BSE filings, IPO GMP and subscription, stock fundamentals |
+| [India filings and IPO data](mcp/india-filings-ipo-data/README.md) | NSE and BSE filings, IPO subscription, dates and stock fundamentals |
 | [India Jobs MCP](mcp/india-jobs-mcp/README.md) | 5 tools over ten Indian job boards |
 | [One Actor each](mcp/README.md) | A registry entry for each of the 49 Actors |
 

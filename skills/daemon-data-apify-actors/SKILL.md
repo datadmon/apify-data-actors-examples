@@ -1,6 +1,6 @@
 ---
 name: daemon-data-apify-actors
-description: "Get structured data from data_daemon on Apify: Indian job boards (Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, a ten-board feed and MCP server), company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Oracle Recruiting Cloud), Jobgether, Welcome to the Jungle, Get on Board, Gupy and OnlineJobs.ph jobs, NSE and BSE filings, Indian IPO GMP and subscription, Tickertape fundamentals, HKEX filings, Indian MCA company data and new registrations, US import records, UK Gazette insolvency, Saudi Etimad tenders, Dubai and Abu Dhabi property registers, property listings (Idealista, Fotocasa, ImmoScout24, Bien'ici, Otodom, Storia, Imovirtual, Magicbricks, Zap Imóveis), US county foreclosure auctions, Luma events, podcast transcripts, Instagram Reels, TikTok and Facebook video transcripts, ElevenLabs speech, company domains, ChatGPT product feeds, Python/DuckDB code. Use when the user wants to export, monitor or count these sources, or a daily only-new feed."
+description: "Get structured data from data_daemon on Apify: Indian job boards (Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, a ten-board feed and MCP server), company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Oracle Recruiting Cloud), Jobgether, Welcome to the Jungle, Get on Board, Gupy and OnlineJobs.ph jobs, NSE and BSE filings, Indian IPO dates and subscription, Tickertape fundamentals, HKEX filings, Indian MCA company data and new registrations, US import records, UK Gazette insolvency, Saudi Etimad tenders, Dubai and Abu Dhabi property registers, property listings (Idealista, Fotocasa, ImmoScout24, Bien'ici, Otodom, Storia, Imovirtual, Magicbricks, Zap Imóveis), US county foreclosure auctions, Luma events, podcast transcripts, Instagram Reels, TikTok and Facebook video transcripts, ElevenLabs speech, company domains, ChatGPT product feeds, Python/DuckDB code. Use when the user wants to export, monitor or count these sources, or a daily only-new feed."
 author: Daemon Data
 author_url: https://apify.com/data_daemon
 license: MIT
@@ -55,7 +55,7 @@ The [agent guide](../../AGENTS.md) covers the same 49 Actors and includes input 
 |---|---|---|---|
 | NSE filings: announcements, corporate actions, board meetings, bulk/block deals, credit ratings, shareholding, insider trading, takeover disclosures, quarterly results as numbers | `data_daemon/nse-corporate-announcements` | $0.005 per row (since 2026-12-07) | Prices or a push stream (it is a polled feed); BSE-only filings |
 | BSE filings: announcements, corporate actions, board meetings, results calendar, bulk/block deals | `data_daemon/bse-corporate-announcements` | $0.003 per row | Credit ratings, shareholding or insider trading (the NSE Actor has them) |
-| Indian IPOs: live GMP and GMP history, QIB/NII/retail subscription, calendar, listing gains, mainboard and SME | `data_daemon/india-ipo-tracker` | $0.005 per report row (since 2026-12-07); $0.015 per IPO detail page | Non-Indian IPOs; secondary-market prices (use Tickertape) |
+| Indian mainboard and SME IPOs, QIB, NII and retail subscription, calendar and listing gains | `data_daemon/india-ipo-tracker` | $0.005 per report row and $0.015 per optional IPO detail page | On 27 December 2026 the 40 live IPOs had no rupee premiums. If the user needs quotes only, use `{"reports":["gmp"],"requireGmp":true,"maxItems":20}`. It can return zero rows at no Actor fee. Preserve the last dated export. Leave the filter off for dates, subscription and other reports. |
 | NSE/BSE index constituents, a ratio screener, full fundamentals profiles (Tickertape) | `data_daemon/tickertape-stocks-scraper` | $0.002 per index or screener row; $0.02 per full profile (`fullProfile`) | Intraday tick data, derivatives, mutual fund NAVs |
 | HKEX announcements, director and substantial-shareholder dealings, CCASS shareholding by participant | `data_daemon/hkex-news-filings` | $0.003 per announcement or dealing row; $0.001 per CCASS row | Prices and turnover; document text; CCASS history older than 12 months |
 
@@ -156,7 +156,7 @@ The 49 sample inputs were checked against the deployed schemas on 24 December 20
 | `onlinejobs-ph-scraper` | `{"keywords":["virtual assistant"],"maxResults":20}` |
 | `nse-corporate-announcements` | `{"reports":["announcements"],"daysBack":2,"maxItems":50}` |
 | `bse-corporate-announcements` | `{"reports":["announcements"],"daysBack":2,"maxItems":50}` |
-| `india-ipo-tracker` | `{"reports":["gmp"],"maxItems":20}` |
+| `india-ipo-tracker` | `{"reports":["currentIpos"],"maxItems":20}` |
 | `tickertape-stocks-scraper` | `{"mode":"index","indexSid":"NIFTY 50"}` |
 | `hkex-news-filings` | `{"reports":["announcements"],"daysBack":1,"maxItems":50}` |
 | `india-company-data` | `{"cins":["L22210MH1995PLC084781"]}` |

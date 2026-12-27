@@ -1,6 +1,6 @@
 # India filings and IPO data over MCP: one address for 4 Actors
 
-This address gives an AI client four of our Apify Actors as tools: filings of the National Stock Exchange (NSE) and BSE, live IPO grey market premium and subscription, and stock fundamentals.
+This address gives an AI client four Apify Actors for National Stock Exchange (NSE) and BSE filings, Indian IPO dates and subscription, and stock fundamentals.
 
 ```text
 https://mcp.apify.com/?tools=data_daemon/nse-corporate-announcements,data_daemon/bse-corporate-announcements,data_daemon/india-ipo-tracker,data_daemon/tickertape-stocks-scraper
@@ -16,14 +16,16 @@ Prices are the list prices of 24 December 2026 on Apify's Free and Starter plans
 |---|---|---|---|
 | `data_daemon--nse-corporate-announcements` | NSE filings: announcements with summary and PDF link, corporate actions, board meetings, bulk and block deals, quarterly results as numbers, insider trades, shareholding, credit ratings, IPO offer documents | $0.005 per row | 50 per report ($0.25) |
 | `data_daemon--bse-corporate-announcements` | BSE filings: announcements with summary and PDF link, corporate actions, board meetings, results calendar, bulk and block deals | $0.003 per row | 50 per report ($0.15) |
-| `data_daemon--india-ipo-tracker` | Mainboard and SME IPOs: live grey market premium (GMP), QIB, NII and retail subscription, calendar, listing gains | $0.005 per row; $0.015 per IPO detail page | **No limit.** The default reports give about 55 to 80 rows |
+| `data_daemon--india-ipo-tracker` | Mainboard and SME IPOs, QIB, NII and retail subscription, calendar and listing gains | $0.005 per row and $0.015 per IPO detail page | No default limit. Start with 20 report rows for up to $0.10. |
 | `data_daemon--tickertape-stocks-scraper` | NSE and BSE stocks from Tickertape: index members, a ratio screener, full profiles with 10 years of financials | $0.002 per index or screener row; $0.02 per full profile | **No limit.** A full profile per company named |
 
 Apify adds four tools for reading results: `get-actor-run`, `get-dataset-items`, `get-key-value-store-record` and `abort-actor-run`. An Actor tool returns the status of the run and a dataset id. The agent reads the rows with `get-dataset-items`, 20 at a time unless it asks for more.
 
 All eight tools together are about 39,000 characters of names, descriptions and input fields, roughly 10,000 tokens at four characters per token (measured 24 December 2026).
 
-**About GMP.** The grey market premium is an unofficial quote. No exchange or regulator publishes it. Filings are read when the run starts; this is not a push stream, and there are no intraday prices. Nothing here is investment advice.
+**Rupee premiums.** On 27 December 2026 the 40 live IPOs had no rupee premiums. If the user needs quotes only, use `{"reports":["gmp"],"requireGmp":true,"maxItems":20}`. It can return zero rows at no Actor fee. Preserve the last dated export. Leave the filter off for dates, subscription and other reports.
+
+A grey market premium is unofficial. Filings are read when a run starts. These tools provide neither a live push stream nor intraday trading prices.
 
 ## Set it up
 
@@ -70,7 +72,8 @@ The inputs fit the Actors' input schemas of 24 December 2026. We did not run the
 | When are the next board meetings of Reliance, TCS and Infosys? | `data_daemon--nse-corporate-announcements` | `{"reports":["boardMeetings"],"symbols":["RELIANCE","TCS","INFY"],"daysAhead":30,"maxItems":20}` |
 | Which insider trades were filed on NSE this week? | `data_daemon--nse-corporate-announcements` | `{"reports":["insiderTrading"],"daysBack":7,"maxItems":100}` |
 | What did HDFC Bank announce on BSE in the last two days? | `data_daemon--bse-corporate-announcements` | `{"reports":["announcements"],"symbols":["HDFCBANK"],"daysBack":2,"maxItems":20}` |
-| Which IPOs are open, at what GMP, and how far are they subscribed? | `data_daemon--india-ipo-tracker` | `{"reports":["currentIpos","gmp","subscription"],"maxItems":60}` |
+| Which IPOs are open or upcoming? | `data_daemon--india-ipo-tracker` | `{"reports":["currentIpos"],"maxItems":20}` |
+| How far are issues subscribed by investor group? | `data_daemon--india-ipo-tracker` | `{"reports":["subscription"],"maxItems":20}` |
 | Which NIFTY 50 companies are in which sector? | `data_daemon--tickertape-stocks-scraper` | `{"mode":"index","indexSid":"NIFTY 50","maxItems":50}` |
 | What do the last ten annual income statements of TCS show? | `data_daemon--tickertape-stocks-scraper` | `{"mode":"stocks","stocks":["TCS"],"fullProfile":true,"maxItems":1}` |
 

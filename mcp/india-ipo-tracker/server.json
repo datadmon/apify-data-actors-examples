@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.datadmon/india-ipo-tracker",
-  "description": "India IPO GMP/subscription JSON: $5/1k report rows; optional IPO details $15/1k extra.",
-  "title": "India IPO Tracker (Apify) - live GMP, subscription, calendar",
+  "description": "Indian IPO dates, subscription and listing results. $5/1k report rows, $15/1k optional details.",
+  "title": "India IPO Tracker (Apify) - subscription, calendar and listing results",
   "repository": {
     "url": "https://github.com/datadmon/apify-data-actors-examples",
     "source": "github"

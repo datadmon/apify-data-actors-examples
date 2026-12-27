@@ -2,7 +2,7 @@
 
     export APIFY_TOKEN=...   # https://console.apify.com/settings/integrations
     python run_sync.py data_daemon/iimjobs-jobs-scraper '{"queries":["product manager"],"postedWithinDays":7,"maxJobs":20}'
-    python run_sync.py data_daemon/india-ipo-tracker '{"reports":["gmp"]}' --csv > gmp.csv
+    python run_sync.py data_daemon/india-ipo-tracker '{"reports":["currentIpos"],"maxItems":20}' --csv > ipo-dates.csv
 
 Actor ids (either form works in the URL; a slash in the name becomes a tilde):
     data_daemon/iimjobs-jobs-scraper          fEBnL9mUQr81TGuh4

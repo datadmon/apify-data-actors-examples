@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.datadmon/india-filings-ipo-data",
-  "description": "NSE and BSE filings, IPO GMP and subscription, stock fundamentals as JSON. $2-$20 per 1,000 rows",
-  "title": "India Filings and IPO Data (Apify) - NSE, BSE, IPO GMP, stock fundamentals",
+  "description": "NSE and BSE filings, IPO dates, subscription and stock fundamentals as JSON. $2-$20 per 1,000 rows",
+  "title": "India Filings and IPO Data (Apify) - NSE, BSE, IPOs and stock fundamentals",
   "repository": {
     "url": "https://github.com/datadmon/apify-data-actors-examples",
     "source": "github",
