@@ -115,10 +115,10 @@ The examples display the first record and count the dataset. To save every visib
 
 ### Read a quote before you order
 
-For Dubai transactions, Dubai rents, Abu Dhabi sales, US county auctions, NSE filings and Saudi Etimad tenders, set the JSON field `"estimateOnly": true` on the Actor with the filters you want. Check the spelling and use a boolean. A missing or misspelled switch can start a paid export. For example, this Dubai input asks for a quote for the last seven days of sales.
+For Dubai transactions, Dubai rents, Abu Dhabi sales, US county auctions, NSE filings and Saudi Etimad tenders, set the JSON field `"estimateOnly": true` on the Actor with the filters you want. Check the spelling and use a boolean. A missing or misspelled switch can start a paid export. This Dubai input quotes up to 50 sales from a seven-day week. Both dates count. Using `daysBack: 7` would include the end date and seven preceding dates.
 
 ```json
-{"transactionGroup":"sales","daysBack":7,"estimateOnly":true}
+{"transactionGroup":"sales","fromDate":"2026-11-02","toDate":"2026-11-08","maxItems":50,"estimateOnly":true}
 ```
 
 Keep the quote run ID. **An empty dataset is expected.** The result is a separate JSON record in that run’s default key-value store. To print it, set `APIFY_TOKEN` and run either command from the repository root. Both use GET requests only and work without an SDK.
@@ -134,7 +134,7 @@ In MCP, check the run with `get-actor-run`. Once it succeeds, call `get-key-valu
 {"runId":"RUN_ID","recordKey":"ESTIMATE"}
 ```
 
-Check the quote date, coverage, warnings, row cap, price and timeout. A missing record or an incomplete count leaves the total unknown. An upper bound can exceed the number of rows delivered. The `readyInput` in a quote can start a **paid** export and may remove the row limit. Review the selection and set the spending limit separately before starting it. For an existing paid order use `--read RUN_ID`.
+Check the quote date, coverage, warnings, row cap, price and timeout. A missing record or an incomplete count leaves the total unknown. An upper bound can exceed the number of rows delivered. The `readyInput` in a quote can start a **paid** export and may remove the row limit. Review the selection and set the spending limit separately before starting it. For an existing paid order use `--read RUN_ID`. See [how to cap an MCP order at $0.10](mcp/README.md#set-a-dollar-limit-for-one-order).
 
 ## REST: one call in, data out
 

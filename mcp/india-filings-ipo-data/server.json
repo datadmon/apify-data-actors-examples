@@ -8,7 +8,7 @@
     "source": "github",
     "subfolder": "mcp/india-filings-ipo-data"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://github.com/datadmon/apify-data-actors-examples/tree/main/mcp/india-filings-ipo-data",
   "remotes": [
     {

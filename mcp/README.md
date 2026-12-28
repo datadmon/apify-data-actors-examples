@@ -18,9 +18,91 @@ You can put any list of our Actors into one address, separated by commas:
 https://mcp.apify.com/?tools=data_daemon/iimjobs-jobs-scraper,data_daemon/hirist-jobs-scraper
 ```
 
-Each Actor becomes a tool named `data_daemon--<name>`. Apify adds four tools for reading results: `get-actor-run`, `get-dataset-items`, `get-key-value-store-record` and `abort-actor-run`. The pages of the themes and of India Jobs MCP have copy-and-paste setup for Claude Code, Codex, Claude Desktop and other clients.
+Most tools named `data_daemon--<name>` start an Actor run. Keep its run ID. The server includes `get-actor-run`, `get-dataset-items`, `get-key-value-store-record` and `abort-actor-run` for these runs. See the [exception for India Company Data](#look-up-one-indian-company) below.
 
-Listing the tools needs a token but costs nothing on `mcp.apify.com`. Every search starts a run in your own Apify account and is charged there. An answer of 401 without a token is normal.
+Listing the tools needs a token but costs nothing on `mcp.apify.com`. A 401 without a token is normal. Running an Actor or looking up a company can cost money. Review the input and price before authorizing the call.
+
+## Set a dollar limit for one order
+
+Use this [Apify MCP](https://github.com/apify/apify-mcp-server#readme) address for a batch order with a price ceiling.
+
+```text
+https://mcp.apify.com/?tools=call-actor
+```
+
+`call-actor` can start **other Actors too**. Keep approval on for each call. Check the exact `actor`, `input` and `callOptions`. On pay-per-event Actors, put the dollar limit in `callOptions.maxTotalChargeUsd`. Putting it inside `input` gives no such protection. The dedicated Dubai sales tool has a row limit and no dollar limit. Keep the row limit as well to bound the work.
+
+**1. Ask for a quote.** Pass this object to `call-actor`. It quotes up to 50 Dubai sales for Monday through Sunday, 2–8 November 2026. Both dates count. Use the exact boolean `estimateOnly` shown here.
+
+```json
+{
+  "actor": "data_daemon/dubai-property-transactions",
+  "input": {
+    "transactionGroup": "sales",
+    "fromDate": "2026-11-02",
+    "toDate": "2026-11-08",
+    "maxItems": 50,
+    "estimateOnly": true
+  },
+  "callOptions": {
+    "maxTotalChargeUsd": 0.10
+  },
+  "waitSecs": 30
+}
+```
+
+Keep the returned run ID. If the call is still running, check it with `get-actor-run`. Replace the placeholder in both calls with the same ID.
+
+```json
+{"runId":"QUOTE_RUN_ID"}
+```
+
+After success, use `get-key-value-store-record` and read `value`. A quote saves no dataset rows.
+
+```json
+{"runId":"QUOTE_RUN_ID","recordKey":"ESTIMATE"}
+```
+
+Check the dates, unit price, row cap and warnings. An unknown full count can still have a price ceiling for the sample. Stop if you cannot confirm what the sample will cover or cost.
+
+**2. Optional paid order.** Only after reviewing the quote and approving the purchase, pass the following to `call-actor`. At $0.002 per sale, up to 50 rows cost at most $0.10. This buys a sample. A complete week may contain many more sales.
+
+```json
+{
+  "actor": "data_daemon/dubai-property-transactions",
+  "input": {
+    "transactionGroup": "sales",
+    "fromDate": "2026-11-02",
+    "toDate": "2026-11-08",
+    "maxItems": 50,
+    "estimateOnly": false
+  },
+  "callOptions": {
+    "maxTotalChargeUsd": 0.10
+  },
+  "waitSecs": 30
+}
+```
+
+**3. Retrieve the purchase.** Keep the new run ID. Check status with `get-actor-run`. Use the **paid** run ID with `get-dataset-items` to read 10 rows.
+
+```json
+{"runId":"SALE_RUN_ID","limit":10,"fields":"transactionNumber,transactionDate,area,transactionValueAed"}
+```
+
+For the next page, use the same run ID and add `"offset": 10`. A page over 262,144 bytes can return a download link. Ask for fewer rows or fields, or [save the existing dataset](../README.md#save-a-large-dataset-or-recover-partial-rows). If the first response gets lost, look up the run in [Console](https://console.apify.com/actors/runs) before starting anything else.
+
+## Look up one Indian company
+
+The dedicated `data_daemon--india-company-data` tool sends one HTTP request. It takes a path and query, unlike a batch input. This example can charge for one company at $0.003 on the Free and Starter plans.
+
+```json
+{"method":"GET","path":"/company/L22210MH1995PLC084781","query":{"directors":false}}
+```
+
+Check `status`, `bodyOmitted` and `bodyTruncated` before parsing the JSON text in `body`. There is no run ID to poll. For a list of CINs or a watchlist use the [batch input](../python/india-company-data.py) with `call-actor` or the [Store form](https://apify.com/data_daemon/india-company-data). Batch runs have a separate start charge.
+
+Checked on 28 December 2026 against the published tool definitions. The Dubai example also ran offline against our stored November records. These checks placed no live order.
 
 ## For the maintainer: publish entries
 

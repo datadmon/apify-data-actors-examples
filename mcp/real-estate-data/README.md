@@ -85,20 +85,21 @@ The inputs fit the Actors' input schemas of 24 December 2026. We did not run the
 
 | Question | Tool | Input |
 |---|---|---|
-| What would last week's off-plan flat sales in Dubai cost to export? (free quote, no rows) | `data_daemon--dubai-property-transactions` | `{"transactionGroup":"sales","offPlan":"offplan","propertyType":"unit","usage":"residential","daysBack":7,"estimateOnly":true}` |
-| What rents were registered for new flat leases in Dubai Marina in the last 30 days? | `data_daemon--dubai-rent-contracts` | `{"areas":["Marsa Dubai"],"propertySubTypes":["Flat"],"contractVersion":"new","daysBack":30,"maxItems":200}` |
-| What did flats on Al Reem Island sell for in the last 90 days? | `data_daemon--abu-dhabi-property-transactions` | `{"districts":["Al Reem Island"],"propertyTypes":["apartment"],"daysBack":90,"maxItems":200}` |
+| What would a week of off-plan flat sales in Dubai (2–8 November 2026) cost to export? (free quote, no rows) | `data_daemon--dubai-property-transactions` | `{"transactionGroup":"sales","offPlan":"offplan","propertyType":"unit","usage":"residential","fromDate":"2026-11-02","toDate":"2026-11-08","estimateOnly":true}` |
+| What rents were registered for new flat leases in Dubai Marina in the last 30 days? | `data_daemon--dubai-rent-contracts` | `{"areas":["Marsa Dubai"],"propertySubTypes":["Flat"],"contractVersion":"new","daysBack":29,"maxItems":200}` |
+| What did flats on Al Reem Island sell for in the last 90 days? | `data_daemon--abu-dhabi-property-transactions` | `{"districts":["Al Reem Island"],"propertyTypes":["apartment"],"daysBack":89,"maxItems":200}` |
 | Which flats in Berlin came up for rent in the last two days, up to 1,500 euros cold? | `data_daemon--immobilienscout24-property-scraper` | `{"transaction":"rent","propertyTypes":["apartment"],"locations":["Berlin"],"rentType":"cold","maxPrice":1500,"postedWithinDays":2,"maxResults":50}` |
 | Which homes in Lisbon are offered by their owners? | `data_daemon--idealista-scraper` | `{"country":"pt","transaction":"sale","locations":["Lisboa"],"advertiser":"private","maxResults":50}` |
 | Which foreclosure sales are planned in Orange County, Florida, in the next week? | `data_daemon--realforeclose-realtaxdeed-auctions` | `{"counties":["Orange FL foreclosure"],"daysBack":0,"daysAhead":7,"status":"upcoming","maxItems":50}` |
 
 ## Keep the cost in view
 
+- In all three UAE registers, `daysBack` counts dates **before** the end date. For 30 calendar dates including today use `29`. Check source coverage if the range crosses a year boundary.
 - Set a positive row limit for a sample. Listing portals use `maxResults`, while registers and auctions use `maxItems`. Check the Actor’s input schema before using zero.
 - For a free quote on Dubai sales, Dubai rents, Abu Dhabi sales or US county auctions, use the exact boolean `"estimateOnly": true`. Keep the run ID. A quote has an empty dataset.
 - Check `get-actor-run` for success. Then call `get-key-value-store-record` with `runId` and `recordKey`. Read the JSON in `value`. Use `ESTIMATE.json` for Abu Dhabi and `ESTIMATE` for the other three. Check the dates, price and any upper bound. A missing site or incomplete count leaves the total unknown. Check any `readyInput` before placing a paid order. [Read a quote without MCP](../../README.md#read-a-quote-before-you-order).
 - The listing portals have `onlyNewSinceLastRun`. Dubai and Abu Dhabi registers have `onlyNew`. Keep the same saved history and let one run finish before the next begins. History limits, changes and interrupted writes can let an old row through again. Check the previous dataset before retrying. A start fee can apply even when there are no new listings.
-- Apify Console has a monthly limit for your account under Billing > Limits.
+- For a pay-per-event batch order, [set a dollar limit with `call-actor`](../README.md#set-a-dollar-limit-for-one-order). Apify Console also has a monthly limit under Billing > Limits.
 
 ## Not in here
 

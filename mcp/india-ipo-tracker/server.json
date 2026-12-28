@@ -7,7 +7,7 @@
     "url": "https://github.com/datadmon/apify-data-actors-examples",
     "source": "github"
   },
-  "version": "1.0.3",
+  "version": "1.0.4",
   "websiteUrl": "https://apify.com/data_daemon/india-ipo-tracker",
   "remotes": [
     {
