@@ -1,10 +1,10 @@
 # MCP addresses and registry entries
 
-Every folder holds the `server.json` of one entry in the [official MCP Registry](https://registry.modelcontextprotocol.io/), under the names `io.github.datadmon/*`. An entry is a pointer to a remote server; nothing is installed.
+Each folder contains a `server.json` manifest under `io.github.datadmon/*`. Use the remote address directly or check the [official MCP Registry](https://registry.modelcontextprotocol.io/) for the published version. The server is hosted by Apify.
 
 | Kind | Entries | Address |
 |---|---|---|
-| One Actor | 48 | `https://mcp.apify.com/?tools=data_daemon/<name>` |
+| One Actor | 51 | `https://mcp.apify.com/?tools=data_daemon/<name>` |
 | A theme | [Real estate data](real-estate-data/README.md) (12 Actors), [India filings and IPO data](india-filings-ipo-data/README.md) (4 Actors) | the same server with several names after `tools=` |
 | Our own server | [India Jobs MCP](india-jobs-mcp/README.md), five tools over ten Indian job boards | `https://data-daemon--india-jobs-mcp.apify.actor/mcp` |
 

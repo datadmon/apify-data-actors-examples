@@ -1,0 +1,74 @@
+[
+  {
+    "code": "10001",
+    "observedAt": "2026-12-29T13:02:25Z",
+    "likesHidden": false,
+    "likes": 4877,
+    "replies": 81,
+    "reposts": 299,
+    "quotes": 27
+  },
+  {
+    "code": "10002",
+    "observedAt": "2026-12-29T13:02:25Z",
+    "likesHidden": false,
+    "likes": 7678,
+    "replies": 220,
+    "reposts": 359,
+    "quotes": 49
+  },
+  {
+    "code": "10003",
+    "observedAt": "2026-12-29T13:02:25Z",
+    "likesHidden": false,
+    "likes": 4097,
+    "replies": 95,
+    "reposts": 260,
+    "quotes": 35
+  },
+  {
+    "code": "10004",
+    "observedAt": "2026-12-29T13:02:25Z",
+    "likesHidden": false,
+    "likes": 5700,
+    "replies": 131,
+    "reposts": 353,
+    "quotes": 45
+  },
+  {
+    "code": "10005",
+    "observedAt": "2026-12-29T13:02:26Z",
+    "likesHidden": false,
+    "likes": 276,
+    "replies": 6,
+    "reposts": 2,
+    "quotes": 0
+  },
+  {
+    "code": "10006",
+    "observedAt": "2026-12-29T13:02:26Z",
+    "likesHidden": false,
+    "likes": 87,
+    "replies": 4,
+    "reposts": 2,
+    "quotes": 0
+  },
+  {
+    "code": "10007",
+    "observedAt": "2026-12-29T13:02:26Z",
+    "likesHidden": false,
+    "likes": 614,
+    "replies": 10,
+    "reposts": 9,
+    "quotes": 1
+  },
+  {
+    "code": "10008",
+    "observedAt": "2026-12-29T13:02:26Z",
+    "likesHidden": false,
+    "likes": 7671,
+    "replies": 146,
+    "reposts": 174,
+    "quotes": 16
+  }
+]

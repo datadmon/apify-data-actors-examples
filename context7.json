@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Daemon Data Actors for Apify",
-  "description": "Examples, input fields, prices and MCP addresses for 49 web data Actors on Apify: property listings and property registers, Indian job boards, company career sites, NSE and BSE filings, IPO data, insolvency notices, tenders, import records and transcripts.",
+  "description": "Examples, input fields, prices and MCP addresses for 52 Apify Actors covering TikTok videos, Instagram profiles, Threads posts, property listings and property registers, Indian job boards, company career sites, NSE and BSE filings, IPO data, insolvency notices, tenders, import records and transcripts.",
   "excludeFolders": ["assets", "n8n", "skills"],
   "rules": [
     "Input field names differ between Actors (maxResults, maxItems, maxJobs). Check the current input schema first: GET https://api.apify.com/v2/acts/data_daemon~<name>/builds/default",

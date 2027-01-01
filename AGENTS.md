@@ -1,6 +1,6 @@
 # AGENTS.md - Daemon Data actors on Apify
 
-This guide covers the 49 Daemon Data Actors in Apify Store on 24 December 2026, for agents, coding assistants and MCP clients. See the [Store](https://apify.com/data_daemon) for the current public catalog. Section 1.1 lists prices. Inputs marked verified returned data on the date shown, or on 18 October 2026 when no date appears. Section 3.13 contains smaller examples checked against input schemas only.
+This guide covers the 52 Daemon Data Actors in Apify Store on 1 January 2027, for agents, coding assistants and MCP clients. See the [Store](https://apify.com/data_daemon) for the current public catalog. Section 1.1 lists prices. Inputs marked verified returned data on the date shown, or on 18 October 2026 when no date appears. Section 3.13 contains smaller examples checked against input schemas only.
 
 ## 1. Which actor
 
@@ -77,6 +77,9 @@ This guide covers the 49 Daemon Data Actors in Apify Store on 24 December 2026, 
 |---|---|---|
 | Luma (lu.ma) events by city, category, keyword or organiser calendar: dates, venue, tickets, hosts | `data_daemon/luma-events-scraper` | Attendee or guest lists (never collected) |
 | Podcast transcripts from a show name, Apple Podcasts or Spotify link, RSS feed or audio/video file link | `data_daemon/podcast-transcript-api` | YouTube or web page links (returned with a note, not charged); Instagram, TikTok or Facebook videos (use Reels Transcript) |
+| Compare public TikTok videos by plays, dates, likes, comments, shares and saves | `data_daemon/tiktok-profile-scraper` | Private accounts, comment text or follower lists |
+| Compare Instagram profiles, follower counts and recent public post interactions, including collaborations | `data_daemon/instagram-profile-scraper` | A full post archive, private profiles or a list of people who follow an account |
+| Find public Threads posts by keyword, username or post URL and track changes in public counts | `data_daemon/threads-scraper` | Private posts, a complete history or the contents of every reply |
 | Transcripts of public Instagram Reels, TikTok and Facebook videos from links or an Apify scraper dataset (Instagram Reel Scraper, TikTok and Facebook scrapers): text, timestamped segments, SRT, opening hook, post metadata | `data_daemon/reels-transcript-api` | YouTube links, private posts and stories (returned with an error, not charged); text shown on screen |
 | SpyFu's SEO and Google Ads estimates for a list of domains: organic keywords, clicks and value, paid keywords, estimated monthly ad budget, competitors; monthly history and top keywords in the full report | `data_daemon/spyfu-seo-ppc-scraper` | Keyword research by keyword, backlinks, or more than five keywords or competitors per domain |
 | A ChatGPT Business Hub product feed (CSV / JSONL) from a Google Merchant feed, WooCommerce store, sitemap or product pages, checked against the spec | `data_daemon/chatgpt-product-feed-generator` | Uploading the feed (the user uploads the file); Shopify storefront JSON (pass the store's Google Shopping feed or sitemap) |
@@ -85,7 +88,7 @@ This guide covers the 49 Daemon Data Actors in Apify Store on 24 December 2026, 
 
 If the request fits none of these, say so instead of picking the nearest actor (see section 4).
 
-### 1.1 Prices (read from each actor's live pricing on 2026-12-24)
+### 1.1 Prices (read from each actor's live pricing on 2027-01-01)
 
 List prices on Apify's Free and Starter plans; Scale plans pay 15% less, Business plans and above 30% less (Idealista and the ElevenLabs voice list cost the same on every plan). "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. Rows that filters, only-new mode or skip lists leave out are not charged. The actor page shows the price for the user's plan.
 
@@ -135,6 +138,9 @@ List prices on Apify's Free and Starter plans; Scale plans pay 15% less, Busines
 | `data_daemon/realforeclose-realtaxdeed-auctions` | `bz1o67CgrEVmAS16O` | $0.005 per row; free quote with `estimateOnly` |
 | `data_daemon/luma-events-scraper` | `51GnTTp3L9zzrKcb7` | $0.0015 per event, details included, + $0.001 start |
 | `data_daemon/podcast-transcript-api` | `UsQxoKWkJ1eolxgIU` | $0.0025 per audio minute (fast model), $0.005 (accurate model), $0.005 per publisher transcript; + $0.001 start |
+| `data_daemon/tiktok-profile-scraper` | `8dwkdjAHdWoBHPCTm` | $0.0002 per video, $0.0005 per profile row. In `both` mode both kinds are billed. |
+| `data_daemon/instagram-profile-scraper` | `cKf55R5Yak0I0Knm9` | $0.00029 per delivered profile, including the post sample and combined report. |
+| `data_daemon/threads-scraper` | `Tora6iB6130dsOau3` | $0.00029 per distinct delivered post. A repeated search can incur charges again. |
 | `data_daemon/reels-transcript-api` | `Zpprp0eeERPVFu2gB` | $0.004 per audio minute (fast model), $0.008 (accurate model); + $0.001 start; no-speech, music and failed links free |
 | `data_daemon/spyfu-seo-ppc-scraper` | `gX884VVsAaAkEctN7` | $0.003 per domain with data (overview), $0.006 (full report); + $0.001 start; domains without data free |
 | `data_daemon/chatgpt-product-feed-generator` | `6cuh8ouL5WfAtpXi1` | $0.001 per product row |
@@ -536,7 +542,7 @@ Price: job/start FREE and BRONZE $0.0008/$0.001; SILVER $0.00068/$0.00085; GOLD+
 
 ### 3.13 Every other actor: a minimal input
 
-We checked these 37 inputs against the deployed schemas on 24 December 2026. This check did not execute them. See `/builds/default` for current fields and the Store page for output examples. Section 1.1 lists prices.
+We checked these 40 inputs against the deployed schemas on 1 January 2027. This check did not execute them. See `/builds/default` for current fields and the Store page for output examples. Section 1.1 lists prices.
 
 | Actor | Actor id | Minimal input |
 |---|---|---|
@@ -572,15 +578,26 @@ We checked these 37 inputs against the deployed schemas on 24 December 2026. Thi
 | `data_daemon/otodom-storia-imovirtual-scraper` | `3PKAkHaweKxqYj7bO` | `{"portal":"otodom","transaction":"sale","propertyTypes":["apartment"],"locations":["Warszawa"],"maxResults":20}` |
 | `data_daemon/realforeclose-realtaxdeed-auctions` | `bz1o67CgrEVmAS16O` | `{"counties":["Orange FL foreclosure"],"daysBack":0,"daysAhead":7,"status":"upcoming","maxItems":20}` |
 | `data_daemon/podcast-transcript-api` | `UsQxoKWkJ1eolxgIU` | `{"podcasts":["https://podcasts.apple.com/us/podcast/up-first-from-npr/id1222114325"],"episodesPerPodcast":1}` |
+| `data_daemon/tiktok-profile-scraper` | `8dwkdjAHdWoBHPCTm` | `{"profiles":["nasa"],"maxVideosPerProfile":5,"sortBy":"newest","output":"videos"}` |
+| `data_daemon/instagram-profile-scraper` | `cKf55R5Yak0I0Knm9` | `{"profiles":["marvel","marvelstudios"],"maxProfiles":2}` |
+| `data_daemon/threads-scraper` | `Tora6iB6130dsOau3` | `{"profiles":["nasa","netflix"],"maxPosts":8}` |
 | `data_daemon/reels-transcript-api` | `Zpprp0eeERPVFu2gB` | `{"urls":["https://www.instagram.com/reel/DKuRMDEsbYB/"],"maxItems":10}` |
 | `data_daemon/spyfu-seo-ppc-scraper` | `gX884VVsAaAkEctN7` | `{"domains":["shopify.com","hubspot.com","apify.com"],"mode":"overview","countryCode":"US"}` |
 | `data_daemon/chatgpt-product-feed-generator` | `6cuh8ouL5WfAtpXi1` | `{"merchantFeedUrls":["https://datadmon.github.io/data/samples/google-merchant-sample-feed.xml"],"maxItems":20}` |
 | `data_daemon/elevenlabs-text-to-speech-api` | `e3VGGHkkguYjQnDlT` | `{"voiceSearch":"calm narrator","maxVoices":20}` |
 | `data_daemon/python-code-runner` | `EokV1Lm140iPjW5Er` | `{"rows":[{"category":"a","price":2,"qty":3},{"category":"b","price":5,"qty":1}],"sql":"SELECT category, sum(price * qty) AS total FROM rows GROUP BY category"}` |
 
+### 3.14 Compare public social data
+
+Choose the unit before ordering. A follower total is a property of an account. Plays, likes and replies belong to different kinds of posts. Check the [inputs and local comparison example](examples/social-metrics/README.md) before quoting a cost. Confirm the paid action and budget before running. Use public account names and links only.
+
+- **TikTok** returns one row per video in the example. `plays` is a count of plays. `authorFollowers` repeats on a creator's videos, so take one observation per account. For rankings by reach choose `sortBy` = `mostViewed`. A recent-post sample uses `newest`. Use a positive limit.
+- **Instagram** returns one row per profile. `postsCount` is a profile total. `latestPosts` holds up to six visible posts. A collaboration can appear on two profiles. Use the combined report for deduplicated totals. A hidden count must stay unknown.
+- **Threads** returns one row per distinct post. Use `code` for the join and `observedAt` for the read time. Report the number of posts present in both exports. A post missing from one search might have dropped out of the sample. Carry forward the Actor's NEXT-INPUT when using its comparison modes.
+
 ## 4. Not covered (do not route here)
 
-LinkedIn, Indeed, Glassdoor; career-site platforms other than Workday, Greenhouse, Lever, Ashby, SmartRecruiters and Oracle Recruiting Cloud; Indian equity price history, intraday data or F&O; mutual funds; Dubai or Abu Dhabi listings and asking rents; property portals other than Idealista, Fotocasa, ImmoScout24, Bien'ici, Otodom, Storia, Imovirtual, Zap Imóveis, VivaReal and Magicbricks; Companies House filings; other event platforms and any event's attendee list; YouTube transcripts; contact details of people. Only the 49 actors listed in Apify Store under `data_daemon` are public; do not call any other `data_daemon/*` name (for example the Startup India / DPIIT directory actor, which is private).
+LinkedIn, Indeed, Glassdoor; career-site platforms other than Workday, Greenhouse, Lever, Ashby, SmartRecruiters and Oracle Recruiting Cloud; Indian equity price history, intraday data or F&O; mutual funds; Dubai or Abu Dhabi listings and asking rents; property portals other than Idealista, Fotocasa, ImmoScout24, Bien'ici, Otodom, Storia, Imovirtual, Zap Imóveis, VivaReal and Magicbricks; Companies House filings; other event platforms and any event's attendee list; YouTube transcripts; contact details of people. Only the 52 actors listed in Apify Store under `data_daemon` are public; do not call any other `data_daemon/*` name (for example the Startup India / DPIIT directory actor, which is private).
 
 ## 5. Examples in this repository
 

@@ -1,0 +1,202 @@
+[
+  {
+    "type": "video",
+    "id": "10001",
+    "plays": 88700,
+    "likes": 19800,
+    "comments": 543,
+    "shares": 1180,
+    "saves": 1931,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10002",
+    "plays": 612100,
+    "likes": 75500,
+    "comments": 1576,
+    "shares": 3190,
+    "saves": 7579,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10003",
+    "plays": 363300,
+    "likes": 44100,
+    "comments": 1454,
+    "shares": 2035,
+    "saves": 3843,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10004",
+    "plays": 582300,
+    "likes": 22200,
+    "comments": 4530,
+    "shares": 951,
+    "saves": 1774,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10005",
+    "plays": 1600000,
+    "likes": 165800,
+    "comments": 6801,
+    "shares": 14600,
+    "saves": 17375,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10006",
+    "plays": 644800,
+    "likes": 16700,
+    "comments": 1506,
+    "shares": 984,
+    "saves": 1453,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10007",
+    "plays": 782600,
+    "likes": 43700,
+    "comments": 1968,
+    "shares": 1911,
+    "saves": 3976,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10008",
+    "plays": 6100000,
+    "likes": 1100000,
+    "comments": 14300,
+    "shares": 94600,
+    "saves": 99958,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10009",
+    "plays": 1600000,
+    "likes": 32700,
+    "comments": 2981,
+    "shares": 985,
+    "saves": 3211,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10010",
+    "plays": 1800000,
+    "likes": 17000,
+    "comments": 3681,
+    "shares": 1469,
+    "saves": 1929,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10011",
+    "plays": 858600,
+    "likes": 13600,
+    "comments": 1478,
+    "shares": 390,
+    "saves": 1363,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10012",
+    "plays": 653500,
+    "likes": 12100,
+    "comments": 761,
+    "shares": 334,
+    "saves": 1289,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10013",
+    "plays": 713600,
+    "likes": 35200,
+    "comments": 1308,
+    "shares": 1212,
+    "saves": 4602,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10014",
+    "plays": 543900,
+    "likes": 8777,
+    "comments": 541,
+    "shares": 249,
+    "saves": 868,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10015",
+    "plays": 473900,
+    "likes": 24400,
+    "comments": 626,
+    "shares": 835,
+    "saves": 2504,
+    "scrapedAt": "2026-12-29T12:22:35Z"
+  },
+  {
+    "type": "video",
+    "id": "10016",
+    "plays": 320200,
+    "likes": 11500,
+    "comments": 558,
+    "shares": 314,
+    "saves": 1167,
+    "scrapedAt": "2026-12-29T12:22:36Z"
+  },
+  {
+    "type": "video",
+    "id": "10017",
+    "plays": 1500000,
+    "likes": 141200,
+    "comments": 8219,
+    "shares": 13300,
+    "saves": 16683,
+    "scrapedAt": "2026-12-29T12:22:36Z"
+  },
+  {
+    "type": "video",
+    "id": "10018",
+    "plays": 491900,
+    "likes": 36800,
+    "comments": 840,
+    "shares": 1265,
+    "saves": 4281,
+    "scrapedAt": "2026-12-29T12:22:36Z"
+  },
+  {
+    "type": "video",
+    "id": "10019",
+    "plays": 375500,
+    "likes": 24900,
+    "comments": 699,
+    "shares": 977,
+    "saves": 2560,
+    "scrapedAt": "2026-12-29T12:22:36Z"
+  },
+  {
+    "type": "video",
+    "id": "10020",
+    "plays": 310600,
+    "likes": 13100,
+    "comments": 438,
+    "shares": 333,
+    "saves": 921,
+    "scrapedAt": "2026-12-29T12:22:36Z"
+  }
+]

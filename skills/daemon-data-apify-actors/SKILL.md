@@ -1,22 +1,22 @@
 ---
 name: daemon-data-apify-actors
-description: "Get structured data from data_daemon on Apify: Indian job boards (Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, a ten-board feed and MCP server), company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Oracle Recruiting Cloud), Jobgether, Welcome to the Jungle, Get on Board, Gupy and OnlineJobs.ph jobs, NSE and BSE filings, Indian IPO dates and subscription, Tickertape fundamentals, HKEX filings, Indian MCA company data and new registrations, US import records, UK Gazette insolvency, Saudi Etimad tenders, Dubai and Abu Dhabi property registers, property listings (Idealista, Fotocasa, ImmoScout24, Bien'ici, Otodom, Storia, Imovirtual, Magicbricks, Zap Imóveis), US county foreclosure auctions, Luma events, podcast transcripts, Instagram Reels, TikTok and Facebook video transcripts, ElevenLabs speech, company domains, ChatGPT product feeds, Python/DuckDB code. Use when the user wants to export, monitor or count these sources, or a daily only-new feed."
+description: "Export public TikTok videos, Instagram profiles, Threads posts, Indian job boards (Naukri, IIMJobs, Hirist, foundit, Instahyre, Shine, Cutshort, Apna, WorkIndia, Unstop, a ten-board feed and MCP server), company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Oracle Recruiting Cloud), Jobgether, Welcome to the Jungle, Get on Board, Gupy and OnlineJobs.ph jobs, NSE and BSE filings, Indian IPO dates and subscription, Tickertape fundamentals, HKEX filings, Indian MCA company data and new registrations, US import records, UK Gazette insolvency, Saudi Etimad tenders, Dubai and Abu Dhabi property registers, property listings (Idealista, Fotocasa, ImmoScout24, Bien'ici, Otodom, Storia, Imovirtual, Magicbricks, Zap Imóveis), US county foreclosure auctions, Luma events, podcast transcripts, Instagram Reels, TikTok and Facebook video transcripts, ElevenLabs speech, company domains, ChatGPT product feeds, Python/DuckDB code. Use for queries and comparisons on Apify."
 author: Daemon Data
 author_url: https://apify.com/data_daemon
 license: MIT
 metadata:
-  version: "2.2"
+  version: "2.3"
   category: data-extraction
-  keywords: "apify, naukri, iimjobs, hirist, foundit, instahyre, shine, cutshort, apna, workindia, unstop, india-jobs, mcp, workday, greenhouse, lever, ashby, oracle-hcm, jobgether, welcome-to-the-jungle, getonbrd, gupy, onlinejobs-ph, nse, bse, ipo-gmp, tickertape, hkex, ccass, mca, cin, importyeti, uk-gazette, insolvency, etimad, dubai-land-department, ejari, abu-dhabi, idealista, fotocasa, immobilienscout24, bienici, otodom, storia, imovirtual, magicbricks, zap-imoveis, realforeclose, realtaxdeed, luma, podcast-transcript, instagram-reels-transcript, tiktok-transcript, elevenlabs, text-to-speech, company-domain, chatgpt-product-feed, python, duckdb"
+  keywords: "apify, tiktok, instagram, threads, naukri, iimjobs, hirist, foundit, instahyre, shine, cutshort, apna, workindia, unstop, india-jobs, mcp, workday, greenhouse, lever, ashby, oracle-hcm, jobgether, welcome-to-the-jungle, getonbrd, gupy, onlinejobs-ph, nse, bse, ipo-gmp, tickertape, hkex, ccass, mca, cin, importyeti, uk-gazette, insolvency, etimad, dubai-land-department, ejari, abu-dhabi, idealista, fotocasa, immobilienscout24, bienici, otodom, storia, imovirtual, magicbricks, zap-imoveis, realforeclose, realtaxdeed, luma, podcast-transcript, instagram-reels-transcript, tiktok-transcript, elevenlabs, text-to-speech, company-domain, chatgpt-product-feed, python, duckdb"
 ---
 
 # Daemon Data Actors on Apify
 
 Disclosure: the author of this skill publishes the Actors it routes to (`data_daemon/*` on Apify Store). They are pay-per-event; no referral parameters are used.
 
-The [agent guide](../../AGENTS.md) covers the same 49 Actors and includes input and output fields. Check [Apify Store](https://apify.com/data_daemon) for the full catalog.
+The [agent guide](../../AGENTS.md) covers the same 52 Actors and includes input and output fields. Check [Apify Store](https://apify.com/data_daemon) for the full catalog.
 
-**Prices** below were read from each Actor's live pricing on 2026-12-24. They are the list prices on Apify's Free and Starter plans; Scale plans pay 15% less and Business plans and above 30% less (Idealista and the ElevenLabs voice list cost the same on every plan). "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. The Actor's Store page always shows the price for the user's plan. Rows that filters, only-new mode or skip lists leave out are not charged.
+**Prices** below were read from each Actor's live pricing on 2027-01-01. They are the list prices on Apify's Free and Starter plans; Scale plans pay 15% less and Business plans and above 30% less (Idealista and the ElevenLabs voice list cost the same on every plan). "+ $0.001 start" is Apify's run-start event, counted per GB of run memory. The Actor's Store page always shows the price for the user's plan. Rows that filters, only-new mode or skip lists leave out are not charged.
 
 ## Which Actor
 
@@ -93,6 +93,9 @@ The [agent guide](../../AGENTS.md) covers the same 49 Actors and includes input 
 |---|---|---|---|
 | Luma (lu.ma) events by city, category, keyword or organiser calendar: dates, venue, tickets, hosts | `data_daemon/luma-events-scraper` | $0.0015 per event, details included, + $0.001 start | Attendee or guest lists (never collected) |
 | Podcast transcripts from a show name, Apple Podcasts or Spotify link, RSS feed or audio/video file link | `data_daemon/podcast-transcript-api` | $0.0025 per audio minute (fast model), $0.005 (accurate model), $0.005 per publisher transcript; + $0.001 start | YouTube or web page links (returned with a note, not charged); Instagram, TikTok or Facebook videos (use Reels Transcript) |
+| Compare public TikTok videos by plays, dates, likes, comments, shares and saves | `data_daemon/tiktok-profile-scraper` | $0.0002 per video, $0.0005 per profile row. In `both` mode both kinds are billed. | Private accounts, comment text or follower lists |
+| Compare Instagram profiles, follower counts and recent public post interactions, including collaborations | `data_daemon/instagram-profile-scraper` | $0.00029 per delivered profile, including the post sample and combined report. | A full post archive, private profiles or a list of people who follow an account |
+| Find public Threads posts by keyword, username or post URL and track changes in public counts | `data_daemon/threads-scraper` | $0.00029 per distinct delivered post. A repeated search can incur charges again. | Private posts, a complete history or the contents of every reply |
 | Transcripts of public Instagram Reels, TikTok and Facebook videos from links or an Apify scraper dataset (Instagram Reel Scraper, TikTok and Facebook scrapers): text, timestamped segments, SRT, opening hook, post metadata | `data_daemon/reels-transcript-api` | $0.004 per audio minute (fast model), $0.008 (accurate model); + $0.001 start; no-speech, music and failed links free | YouTube links, private posts and stories (returned with an error, not charged); text shown on screen |
 | SpyFu's SEO and Google Ads estimates for a list of domains: organic keywords, clicks and value, paid keywords, estimated monthly ad budget, competitors; monthly history and top keywords in the full report | `data_daemon/spyfu-seo-ppc-scraper` | $0.003 per domain with data (overview), $0.006 (full report); + $0.001 start; domains without data free | Keyword research by keyword, backlinks, or more than five keywords or competitors per domain |
 | A ChatGPT Business Hub product feed (CSV / JSONL) from a Google Merchant feed, WooCommerce store, sitemap or product pages, checked against the spec | `data_daemon/chatgpt-product-feed-generator` | $0.001 per product row | Uploading the feed (the user uploads the file); Shopify storefront JSON (pass the store's Google Shopping feed or sitemap) |
@@ -134,7 +137,7 @@ Explicit exclusions: `skipJobIds` (Naukri, IIMJobs, Hirist, foundit, Instahyre, 
 
 ## Minimal inputs
 
-The 49 sample inputs were checked against the deployed schemas on 24 December 2026. The schema check did not start any runs. Check the current build before sending a request.
+The 52 sample inputs were checked against the deployed schemas on 1 January 2027. The schema check did not start any runs. Check the current build before sending a request.
 
 | Actor | Input |
 |---|---|
@@ -182,6 +185,9 @@ The 49 sample inputs were checked against the deployed schemas on 24 December 20
 | `realforeclose-realtaxdeed-auctions` | `{"counties":["Orange FL foreclosure"],"daysBack":0,"daysAhead":7,"status":"upcoming","maxItems":20}` |
 | `luma-events-scraper` | `{"cities":["London"],"maxEvents":20}` |
 | `podcast-transcript-api` | `{"podcasts":["https://podcasts.apple.com/us/podcast/up-first-from-npr/id1222114325"],"episodesPerPodcast":1}` |
+| `tiktok-profile-scraper` | `{"profiles":["nasa"],"maxVideosPerProfile":5,"sortBy":"newest","output":"videos"}` |
+| `instagram-profile-scraper` | `{"profiles":["marvel","marvelstudios"],"maxProfiles":2}` |
+| `threads-scraper` | `{"profiles":["nasa","netflix"],"maxPosts":8}` |
 | `reels-transcript-api` | `{"urls":["https://www.instagram.com/reel/DKuRMDEsbYB/"],"maxItems":10}` |
 | `spyfu-seo-ppc-scraper` | `{"domains":["shopify.com","hubspot.com","apify.com"],"mode":"overview","countryCode":"US"}` |
 | `chatgpt-product-feed-generator` | `{"merchantFeedUrls":["https://datadmon.github.io/data/samples/google-merchant-sample-feed.xml"],"maxItems":20}` |
